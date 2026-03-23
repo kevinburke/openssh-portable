@@ -75,6 +75,7 @@ jobs:
           - { target: ubuntu-26.04, config: clang-17 }
           - { target: ubuntu-26.04, config: clang-19 }
           - { target: ubuntu-26.04, config: clang-22 }
+          - { target: ubuntu-latest, config: rust-crypto }
           - { target: ubuntu-latest, config: boringssl }
           - { target: ubuntu-latest, config: hardenedmalloc }
           - { target: ubuntu-latest, config: libasr }
