@@ -27,6 +27,8 @@
 
 #include "includes.h"
 
+#ifndef WITH_RUST_CRYPTO
+
 #include <sys/types.h>
 
 #include <stdio.h>
@@ -197,3 +199,5 @@ kex_c25519_dec(struct kex *kex, const struct sshbuf *server_blob,
 	sshbuf_free(buf);
 	return r;
 }
+
+#endif /* WITH_RUST_CRYPTO */
