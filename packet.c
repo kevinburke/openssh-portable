@@ -2937,6 +2937,14 @@ sshpkt_getb_froms(struct ssh *ssh, struct sshbuf **valp)
 	return sshbuf_froms(ssh->state->incoming_packet, valp);
 }
 
+int
+sshpkt_get_bignum2_bytes_direct(struct ssh *ssh, const u_char **valp,
+    size_t *lenp)
+{
+	return sshbuf_get_bignum2_bytes_direct(ssh->state->incoming_packet,
+	    valp, lenp);
+}
+
 #ifdef WITH_OPENSSL
 int
 sshpkt_get_ec(struct ssh *ssh, EC_POINT *v, const EC_GROUP *g)
@@ -3307,4 +3315,3 @@ connection_info_message(struct ssh *ssh)
 	free(remote_version);
 	return ret;
 }
-
