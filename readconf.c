@@ -4179,8 +4179,8 @@ dump_cfg_forwards(OpCodes code, u_int count, const struct Forward *fwds)
 void
 dump_client_config(Options *o, const char *host)
 {
-	int i, r;
-	char buf[8], *all_key, *jumpspec;
+	int r;
+	char buf[8], *all_key;
 
 	/*
 	 * Expand HostKeyAlgorithms name lists. This isn't handled in
@@ -4420,6 +4420,8 @@ dump_client_config(Options *o, const char *host)
 		free(buf);
 	}
 #else
+	int i;
+
 	printf("canonicalizepermittedcnames");
 	if (o->num_permitted_cnames == 0)
 		printf(" none");
@@ -4481,8 +4483,25 @@ dump_client_config(Options *o, const char *host)
 	if (o->jump_host == NULL)
 		dump_cfg_string(oProxyCommand, o->proxy_command);
 	else {
-		jumpspec = ssh_jump_spec(o);
+#ifdef WITH_RUST_CRYPTO
+		struct ossh_rust_proxyjump_line_parse parsed;
+		char *outbuf;
+
+		if (ossh_rust_proxyjump_line_parse(o->jump_extra,
+		    o->jump_user, o->jump_host, o->jump_port, &parsed) != 0)
+			fatal_f("rust proxyjump parse failed");
+		outbuf = xmalloc(parsed.output_len + 1);
+		if (ossh_rust_proxyjump_line_write(o->jump_extra,
+		    o->jump_user, o->jump_host, o->jump_port,
+		    (u_char *)outbuf, parsed.output_len) != 0)
+			fatal_f("rust proxyjump write failed");
+		outbuf[parsed.output_len] = '\0';
+		printf("%s", outbuf);
+		free(outbuf);
+#else
+		char *jumpspec = ssh_jump_spec(o);
 		printf("proxyjump %s\n", jumpspec);
 		free(jumpspec);
+#endif
 	}
 }
