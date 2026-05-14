@@ -1835,6 +1835,8 @@ parse_pubkey_algos:
 			    filename, linenum);
 			goto out;
 		}
+		free(fwdarg);
+		fwdarg = NULL;
 
 		if (*activep) {
 			if (remotefwd) {
@@ -2669,6 +2671,7 @@ parse_pubkey_algos:
 	/* success */
 	ret = 0;
  out:
+	free(fwdarg);
 	free_canon_cnames(cnames, ncnames);
 	opt_array_free2(strs, NULL, nstrs);
 	argv_free(oav, oac);
