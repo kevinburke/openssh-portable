@@ -610,6 +610,11 @@ sshkey_tests(void)
 #endif /* WITH_OPENSSL */
 
 	TEST_START("metadata lookup helpers");
+	ASSERT_INT_EQ(sshkey_type_from_name("unknown"), KEY_UNSPEC);
+	ASSERT_INT_EQ(sshkey_type_plain(KEY_MLDSA87_P384_CERT),
+	    KEY_MLDSA87_P384);
+	ASSERT_INT_EQ(sshkey_type_plain(KEY_ECDSA_P384_SK_CERT),
+	    KEY_ECDSA_P384_SK);
 	ASSERT_INT_EQ(sshkey_type_from_name("ssh-ed25519"), KEY_ED25519);
 	ASSERT_INT_EQ(sshkey_type_from_shortname("ED25519"), KEY_ED25519);
 	ASSERT_INT_EQ(sshkey_type_plain(KEY_ED25519_CERT), KEY_ED25519);
@@ -1007,7 +1012,8 @@ sshkey_tests(void)
 	sshkey_free(k3);
 	sshkey_free(kcert);
 	k1 = k2 = k3 = kcert = kf = NULL;
-	sshbuf_reset(b);
+	sshbuf_free(b);
+	b = NULL;
 	TEST_DONE();
 
 	TEST_START("load private cert preserves cert");
@@ -1120,13 +1126,16 @@ sshkey_tests(void)
 	put_opt(k1->cert->extensions, "permit-agent-forwarding", NULL);
 	ASSERT_INT_EQ(sshkey_from_private(k2, &k1->cert->signature_key), 0);
 	ASSERT_INT_EQ(sshkey_certify(k1, k2, NULL, NULL, NULL), 0);
+	b = sshbuf_new();
+	ASSERT_PTR_NE(b, NULL);
 	ASSERT_INT_EQ(sshkey_putb(k1, b), 0);
 	ASSERT_INT_EQ(sshkey_from_blob(sshbuf_ptr(b), sshbuf_len(b), &k3), 0);
 	sshkey_free(k1);
 	sshkey_free(k2);
 	sshkey_free(k3);
 	k1 = k2 = k3 = NULL;
-	sshbuf_reset(b);
+	sshbuf_free(b);
+	b = NULL;
 	TEST_DONE();
 
 	TEST_START("sign and verify RSA");

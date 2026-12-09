@@ -4,6 +4,7 @@
 tid="putty ciphers"
 
 puttysetup
+echo "KexAlgorithms +curve25519-sha256" >> "$OBJ/sshd_proxy"
 
 cp ${OBJ}/sshd_proxy ${OBJ}/sshd_proxy_bak
 

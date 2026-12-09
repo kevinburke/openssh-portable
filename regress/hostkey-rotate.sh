@@ -55,6 +55,8 @@ for k in $SSH_HOSTKEY_TYPES; do
 	esac
 done
 
+echo "HostKeyAlgorithms $all_algs" >> $OBJ/sshd_proxy.orig
+
 dossh() {
 	# All ssh should succeed in this test
 	${SSH} -F $OBJ/ssh_proxy "$@" x true || fail "ssh $@ failed"

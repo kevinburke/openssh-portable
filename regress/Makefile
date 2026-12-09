@@ -37,6 +37,7 @@ LTESTS= 	connect \
 		banner \
 		rekey \
 		mlkem768nistp256 \
+		pq-defaults \
 		dhgex \
 		stderr-data \
 		stderr-after-eof \

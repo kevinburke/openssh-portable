@@ -182,7 +182,8 @@ host key files are normally not readable by anyone but root).
 The default is
 .Pa /etc/ssh/ssh_host_ecdsa_key ,
 .Pa /etc/ssh/ssh_host_ed25519_key ,
-.Pa /etc/ssh/ssh_host_mldsa44_ed25519_key
+.Pa /etc/ssh/ssh_host_mldsa44_ed25519_key ,
+.Pa /etc/ssh/ssh_host_mldsa87_p384_key
 and
 .Pa /etc/ssh/ssh_host_rsa_key .
 It is possible to have multiple host key files for
@@ -494,12 +495,17 @@ You don't want to type them in; instead, copy the
 .Pa id_ed25519.pub ,
 .Pa id_ed25519_sk.pub ,
 .Pa id_mldsa44_ed25519.pub ,
+.Pa id_mldsa87_p384.pub ,
 or the
 .Pa id_rsa.pub
 file and edit it.
 .Pp
 .Nm
-enforces a minimum RSA key modulus size of 1024 bits.
+requires RSA keys of at least 3072 bits by default, including CA keys.
+See
+.Cm RequiredRSASize
+in
+.Xr sshd_config 5 .
 .Pp
 The options (if present) consist of comma-separated option
 specifications.
@@ -976,6 +982,7 @@ rlogin/rsh.
 .It Pa /etc/ssh/ssh_host_ecdsa_key
 .It Pa /etc/ssh/ssh_host_ed25519_key
 .It Pa /etc/ssh/ssh_host_mldsa44_ed25519_key
+.It Pa /etc/ssh/ssh_host_mldsa87_p384_key
 .It Pa /etc/ssh/ssh_host_rsa_key
 These files contain the private parts of the host keys.
 These files should only be owned by root, readable only by root, and not
@@ -987,6 +994,7 @@ does not start if these files are group/world-accessible.
 .It Pa /etc/ssh/ssh_host_ecdsa_key.pub
 .It Pa /etc/ssh/ssh_host_ed25519_key.pub
 .It Pa /etc/ssh/ssh_host_mldsa44_ed25519_key.pub
+.It Pa /etc/ssh/ssh_host_mldsa87_p384_key.pub
 .It Pa /etc/ssh/ssh_host_rsa_key.pub
 These files contain the public parts of the host keys.
 These files should be world-readable but writable only by

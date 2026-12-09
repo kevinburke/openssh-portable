@@ -185,7 +185,8 @@ The type of key to be generated is specified with the
 option.
 If invoked without any arguments,
 .Nm
-will generate an Ed25519 key.
+will generate an ML-DSA-44/Ed25519 composite key when supported,
+or an ECDSA P-384 key otherwise.
 .Pp
 .Nm
 is also used to generate groups for use in Diffie-Hellman group
@@ -273,8 +274,8 @@ should be placed to be activated.
 The options are as follows:
 .Bl -tag -width Ds
 .It Fl A
-Generate host keys of all default key types (rsa, ecdsa, mldsa44-ed25519,
-mldsa87_p384 and ed25519) if they do not already exist.
+Generate missing host keys of the supported default types
+(mldsa44-ed25519, mldsa87-p384, ecdsa and rsa).
 The host keys are generated with the default key file path,
 an empty passphrase, default bits for the key type, and default comment.
 If
@@ -612,13 +613,13 @@ section for details.
 .It Fl t Cm ecdsa | ecdsa-sk | ecdsa384-sk | ed25519 | ed25519-sk | mldsa44-ed25519 | mldsa87-p384 | rsa
 Specifies the type of key to create.
 The possible values are
-.Dq ecdsa
-(the default),
+.Dq ecdsa ,
 .Dq ecdsa-sk ,
 .Dq ecdsa384-sk ,
 .Dq ed25519 ,
 .Dq ed25519-sk ,
-.Dq mldsa44-ed25519 ,
+.Dq mldsa44-ed25519
+(the default when available),
 .Dq mldsa87-p384 ,
 or
 .Dq rsa .
@@ -1308,8 +1309,9 @@ that certificates signed by this CA may be accepted for verification.
 Certificates must be signed using one of the default
 .Cm CASignatureAlgorithms
 listed in
-.Xr ssh_config 5 ;
-in particular, certificates signed using the legacy RSA-SHA1
+.Xr ssh_config 5 .
+RSA CA keys must be at least 3072 bits.
+Certificates signed using the legacy RSA-SHA1
 .Dq ssh-rsa
 algorithm are not accepted.
 .It Cm namespaces Ns = Ns Ar namespace-list
@@ -1339,7 +1341,7 @@ An example allowed signers file:
 # Comments allowed at start of line
 user1@example.com,user2@example.com ssh-rsa AAAAX1...
 # A certificate authority, trusted for all principals in a domain.
-*@example.com cert-authority ssh-ed25519 AAAB4...
+*@example.com cert-authority ssh-mldsa44-ed25519 AAAAE...
 # A key that is accepted only for file signing.
 user2@example.com namespaces="file" ssh-ed25519 AAA41...
 .Ed

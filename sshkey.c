@@ -288,7 +288,9 @@ sshkey_type_is_cert(int type)
 	switch (type) {
 	case KEY_RSA_CERT:
 	case KEY_ECDSA_CERT:
-	case KEY_ECDSA_SK_CERT:
+	case KEY_ECDSA_P256_SK_CERT:
+	case KEY_ECDSA_P384_SK_CERT:
+	case KEY_MLDSA87_P384_CERT:
 	case KEY_ED25519_CERT:
 	case KEY_MLDSA44_ED25519_CERT:
 	case KEY_ED25519_SK_CERT:

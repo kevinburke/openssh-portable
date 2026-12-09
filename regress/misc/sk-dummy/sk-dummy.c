@@ -87,13 +87,14 @@ sk_api_version(void)
 }
 
 static int
-pack_key_ecdsa(int nid, struct sk_enroll_response *response)
+pack_key_ecdsa(uint32_t alg, struct sk_enroll_response *response)
 {
 #ifdef WITH_OPENSSL
 	EC_KEY *key = NULL;
 	const EC_GROUP *g;
 	const EC_POINT *q;
 	int ret = -1;
+	int nid = alg == SSH_SK_ECDSA ? NID_X9_62_prime256v1 : NID_secp384r1;
 	long privlen;
 	BIO *bio = NULL;
 	char *privptr;
@@ -253,11 +254,8 @@ sk_enroll(uint32_t alg, const uint8_t *challenge, size_t challenge_len,
 	response->flags = flags;
 	switch(alg) {
 	case SSH_SK_ECDSA:
-		if (pack_key_ecdsa(NID_X9_62_prime256v1, response) != 0)
-			goto out;
-		break;
 	case SSH_SK_ECDSA_P384:
-		if (pack_key_ecdsa(NID_secp384r1, response) != 0)
+		if (pack_key_ecdsa(alg, response) != 0)
 			goto out;
 		break;
 	case SSH_SK_ED25519:

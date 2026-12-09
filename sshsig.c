@@ -977,6 +977,11 @@ check_allowed_keys_line(const char *path, u_long linenum, char *line,
 		debug("%s:%lu: matched key", path, linenum);
 	} else if (sigopts->ca && sshkey_is_cert(sign_key) &&
 	    sshkey_equal_public(sign_key->cert->signature_key, found_key)) {
+		if ((r = sshkey_check_rsa_length(found_key,
+		    SSH_RSA_DEFAULT_REQUIRED_SIZE)) != 0) {
+			error_r(r, "%s:%lu: certificate authority key", path, linenum);
+			goto done;
+		}
 		/* Ensure that the CA used an acceptable signature algorithm */
 		if ((r = sshkey_check_cert_sigtype(sign_key,
 		    SSH_ALLOWED_CA_SIGALGS)) != 0) {

@@ -4,6 +4,7 @@
 tid="putty transfer data"
 
 puttysetup
+echo "KexAlgorithms +curve25519-sha256" >> "$OBJ/sshd_proxy"
 
 if [ "`${SSH} -Q compression`" = "none" ]; then
 	comp="0"

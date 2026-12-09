@@ -12,13 +12,13 @@ fi
 
 case "$SSH_KEYTYPES" in
 	*ssh-rsa*)	userkeytype=rsa ;;
-	*)		userkeytype=ed25519 ;;
+	*)		userkeytype=mldsa44-ed25519 ;;
 esac
 
 SERIAL=$$
 
 # Create a CA key and a user certificate.
-${SSHKEYGEN} -q -N '' -t ed25519  -f $OBJ/user_ca_key || \
+${SSHKEYGEN} -q -N '' -t mldsa44-ed25519  -f $OBJ/user_ca_key || \
 	fatal "ssh-keygen of user_ca_key failed"
 ${SSHKEYGEN} -q -N '' -t ${userkeytype} -f $OBJ/cert_user_key || \
 	fatal "ssh-keygen of cert_user_key failed"
@@ -26,6 +26,7 @@ ${SSHKEYGEN} -q -s $OBJ/user_ca_key -I "Joanne User" \
     -z $$ -n ${USER},mekmitasdigoat $OBJ/cert_user_key || \
 	fatal "couldn't sign cert_user_key"
 
+CERT_TYPE=$(cut -d" " -f1 "$OBJ/cert_user_key-cert.pub")
 CERT_BODY=`cat $OBJ/cert_user_key-cert.pub | awk '{ print $2 }'`
 CA_BODY=`cat $OBJ/user_ca_key.pub | awk '{ print $2 }'`
 CERT_FP=`${SSHKEYGEN} -lf $OBJ/cert_user_key-cert.pub | awk '{ print $2 }'`
@@ -39,8 +40,8 @@ cat << _EOF | $SUDO sh -c "cat > '$PRINCIPALS_COMMAND'"
 #!/bin/sh
 test "x\$1" != "x${LOGNAME}" && exit 1
 if test \$# -eq 9 ; then
-	test "x\$2" != "xssh-${userkeytype}-cert-v01@openssh.com" && exit 1
-	test "x\$3" != "xssh-ed25519" && exit 1
+	test "x\$2" != "x$CERT_TYPE" && exit 1
+	test "x\$3" != "xssh-mldsa44-ed25519" && exit 1
 	test "x\$4" != "xJoanne User" && exit 1
 	test "x\$5" != "x${SERIAL}" && exit 1
 	test "x\$6" != "x${CA_FP}" && exit 1

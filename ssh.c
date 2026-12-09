@@ -536,7 +536,7 @@ check_load(int r, struct sshkey **k, const char *path, const char *message)
 		if ((r = sshkey_check_rsa_length(*k,
 		    options.required_rsa_size)) != 0) {
 			error_r(r, "load %s \"%s\"", message, path);
-			free(*k);
+			sshkey_free(*k);
 			*k = NULL;
 			break;
 		}

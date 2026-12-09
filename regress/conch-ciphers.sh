@@ -11,6 +11,9 @@ if ! [ -t 0 ]; then
 	skip "conch interop tests requires a controlling terminal"
 fi
 
+echo "KexAlgorithms +curve25519-sha256,curve25519-sha256@libssh.org" >> "$OBJ/sshd_config"
+echo "PubkeyAcceptedAlgorithms +ssh-ed25519" >> "$OBJ/sshd_config"
+echo "HostKeyAlgorithms +ssh-ed25519" >> "$OBJ/sshd_config"
 start_sshd
 
 for c in aes256-ctr aes256-cbc aes192-ctr aes192-cbc aes128-ctr aes128-cbc \

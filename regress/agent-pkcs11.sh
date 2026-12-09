@@ -21,6 +21,9 @@ if [ $r -ne 0 ]; then
 	fail "ssh-add -l failed: exit code $r"
 fi
 
+# The token fixture also exercises standalone Ed25519.
+echo 'PubkeyAcceptedAlgorithms +ssh-ed25519' >> "$OBJ/ssh_proxy"
+echo 'PubkeyAcceptedAlgorithms +ssh-ed25519' >> "$OBJ/sshd_proxy"
 for k in $ED25519 $RSA $EC; do
 	trace "testing $k"
 	pub=$(cat $k.pub)

@@ -11,7 +11,7 @@ rm -f $OBJ/output_* $OBJ/expect_*
 rm -f $OBJ/ca*
 
 trace "generate CA key and certify keys"
-$SSHKEYGEN -q -t ed25519 -C ca -N '' -f $OBJ/ca ||  fatal "ssh-keygen CA failed"
+$SSHKEYGEN -q -t mldsa44-ed25519 -C ca -N '' -f $OBJ/ca ||  fatal "ssh-keygen CA failed"
 $SSHKEYGEN -qs $OBJ/ca -I "ecdsa_key" -n $USER -z 1 ${SSH_SOFTHSM_DIR}/EC.pub ||
 	fatal "certify ECDSA key failed"
 $SSHKEYGEN -qs $OBJ/ca -I "rsa_key" -n $USER -z 2 ${SSH_SOFTHSM_DIR}/RSA.pub ||

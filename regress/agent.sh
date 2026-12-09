@@ -27,7 +27,7 @@ if [ $? -ne 1 ]; then
 fi
 
 rm -f $OBJ/user_ca_key $OBJ/user_ca_key.pub
-${SSHKEYGEN} -q -N '' -t ed25519 -f $OBJ/user_ca_key \
+${SSHKEYGEN} -q -N '' -t mldsa44-ed25519 -f $OBJ/user_ca_key \
 	|| fatal "ssh-keygen failed"
 
 trace "overwrite authorized keys"

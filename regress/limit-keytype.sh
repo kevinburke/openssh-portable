@@ -11,9 +11,9 @@ rm -f $OBJ/authorized_principals_$USER $OBJ/cert_user_key*
 mv $OBJ/sshd_proxy $OBJ/sshd_proxy.orig
 mv $OBJ/ssh_proxy $OBJ/ssh_proxy.orig
 
-ktype1=ed25519; ktype2=ed25519; ktype3=ed25519;
-ktype4=ed25519; ktype5=ed25519; ktype6=ed25519;
-ktype7=ed25519
+ktype1=mldsa44-ed25519; ktype2=mldsa44-ed25519; ktype3=mldsa44-ed25519;
+ktype4=mldsa44-ed25519; ktype5=mldsa44-ed25519; ktype6=mldsa44-ed25519;
+ktype7=mldsa44-ed25519
 for t in $SSH_KEYTYPES ; do 
 	case "$t" in
 		ssh-rsa)	ktype2=rsa ;;
@@ -77,7 +77,7 @@ prepare_config() {
 keytype() {
 	case "$1" in
 		ecdsa)		printf "ecdsa-sha2-*" ;;
-		ed25519)	printf "ssh-ed25519" ;;
+		mldsa44-ed25519) printf "ssh-mldsa44-ed25519" ;;
 		rsa)		printf "rsa-sha2-256,rsa-sha2-512,ssh-rsa" ;;
 		sk-ecdsa)	printf "sk-ecdsa-*" ;;
 		sk-ssh-ed25519)	printf "sk-ssh-ed25519-*" ;;
@@ -91,7 +91,7 @@ ${SSH} $certopts proxy true || fatal "cert failed"
 ${SSH} $opts -i $OBJ/user_key1 proxy true || fatal "key1 failed"
 ${SSH} $opts -i $OBJ/user_key2 proxy true || fatal "key2 failed"
 
-# Allow plain Ed25519 and RSA. The certificate should fail.
+# Allow plain ML-DSA-44/Ed25519 and RSA. The certificate should fail.
 verbose "allow $ktype2,$ktype1"
 prepare_config \
 	"PubkeyAcceptedAlgorithms `keytype $ktype2`,`keytype $ktype1`"
@@ -99,7 +99,7 @@ ${SSH} $certopts proxy true && fatal "cert succeeded"
 ${SSH} $opts -i $OBJ/user_key1 proxy true || fatal "key1 failed"
 ${SSH} $opts -i $OBJ/user_key2 proxy true || fatal "key2 failed"
 
-# Allow Ed25519 only.
+# Allow ML-DSA-44/Ed25519 only.
 verbose "allow $ktype1"
 prepare_config "PubkeyAcceptedAlgorithms `keytype $ktype1`"
 ${SSH} $certopts proxy true && fatal "cert succeeded"
@@ -110,12 +110,12 @@ fi
 
 # Allow all certs. Plain keys should fail.
 verbose "allow cert only"
-prepare_config "PubkeyAcceptedAlgorithms *-cert-v01@openssh.com"
+prepare_config "PubkeyAcceptedAlgorithms *-cert,*-cert-v01@openssh.com"
 ${SSH} $certopts proxy true || fatal "cert failed"
 ${SSH} $opts -i $OBJ/user_key1 proxy true && fatal "key1 succeeded"
 ${SSH} $opts -i $OBJ/user_key2 proxy true && fatal "key2 succeeded"
 
-# Allow RSA in main config, Ed25519 for non-existent user.
+# Allow RSA in main config, ML-DSA-44/Ed25519 for non-existent user.
 verbose "match w/ no match"
 prepare_config "PubkeyAcceptedAlgorithms `keytype $ktype2`" \
 	"Match user x$USER" "PubkeyAcceptedAlgorithms +`keytype $ktype1`"
@@ -125,7 +125,7 @@ if [ "$ktype1" != "$ktype2" ]; then
 fi
 ${SSH} $opts -i $OBJ/user_key2 proxy true || fatal "key2 failed"
 
-# Allow only Ed25519 in main config, Ed25519 for user.
+# Allow only ML-DSA-44/Ed25519 in main config, ML-DSA-44/Ed25519 for user.
 verbose "match w/ matching"
 prepare_config "PubkeyAcceptedAlgorithms `keytype $ktype4`" \
 	"Match user $USER" "PubkeyAcceptedAlgorithms +`keytype $ktype1`"

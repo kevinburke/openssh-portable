@@ -536,11 +536,17 @@ host-key: ssh-keygen$(EXEEXT)
 	fi
 
 host-key-force: ssh-keygen$(EXEEXT) ssh$(EXEEXT)
-	./ssh-keygen -t rsa -f $(DESTDIR)$(sysconfdir)/ssh_host_rsa_key -N ""
-	./ssh-keygen -t ed25519 -f $(DESTDIR)$(sysconfdir)/ssh_host_ed25519_key -N ""
-	if ./ssh -Q key | grep ecdsa >/dev/null ; then \
-		./ssh-keygen -t ecdsa -f $(DESTDIR)$(sysconfdir)/ssh_host_ecdsa_key -N ""; \
-	fi
+	@set -e; types=`./ssh -Q key-plain`; for alg in $$types; do \
+		case "$$alg" in \
+		ssh-mldsa44-ed25519) file=mldsa44_ed25519 ;; \
+		ssh-mldsa87-p384) file=mldsa87_p384 ;; \
+		ecdsa-sha2-nistp384) file=ecdsa ;; \
+		ssh-rsa) file=rsa ;; \
+		*) continue ;; \
+		esac; \
+		./ssh-keygen -t "$$alg" -N "" \
+		    -f "$(DESTDIR)$(sysconfdir)/ssh_host_$${file}_key"; \
+	done
 
 uninstallall:	uninstall
 	-rm -f $(DESTDIR)$(sysconfdir)/ssh_config

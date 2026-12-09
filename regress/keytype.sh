@@ -63,12 +63,14 @@ for ut in $ktypes; do
 			grep -v HostKey $OBJ/sshd_proxy_bak
 			echo HostKey $OBJ/key.$ht
 			echo PubkeyAcceptedAlgorithms $user_type
+			[ "$ut" != rsa-2048 ] || echo RequiredRSASize 2048
 			echo HostKeyAlgorithms $host_type
 		) > $OBJ/sshd_proxy
 		(
 			grep -v IdentityFile $OBJ/ssh_proxy_bak
 			echo IdentityFile $OBJ/key.$ut
 			echo PubkeyAcceptedAlgorithms $user_type
+			[ "$ut" != rsa-2048 ] || echo RequiredRSASize 2048
 			echo HostKeyAlgorithms $host_type
 		) > $OBJ/ssh_proxy
 		(

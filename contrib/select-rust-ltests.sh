@@ -37,6 +37,9 @@ add_test rekey
 while IFS= read -r path; do
 	[ -n "$path" ] || continue
 	case "$path" in
+	myproposal.h|sshkey.h|servconf.h)
+		add_test pq-defaults
+		;;
 	rust/crypto/src/kex.rs|kexmlkem768ecdh*.c|kexgen.c|kex-names.c|regress/unittests/kex/test_kex.c)
 		add_test mlkem768nistp256
 		add_test keytype
