@@ -52,11 +52,11 @@ kh_revoke() {
 	done
 }
 
-# Create a CA key and add it to known hosts. Ed25519 chosen for speed.
+# Create a CA key and add it to known hosts. Use a composite CA for all host key types.
 # RSA for testing RSA/SHA2 signatures if supported.
-ktype2=ed25519
+ktype2=mldsa44-ed25519
 [ "x$rsa" = "x1" ] && ktype2=rsa
-${SSHKEYGEN} -q -N '' -t ed25519  -f $OBJ/host_ca_key ||\
+${SSHKEYGEN} -q -N '' -t mldsa44-ed25519  -f $OBJ/host_ca_key ||\
 	fail "ssh-keygen of host_ca_key failed"
 ${SSHKEYGEN} -q -N '' -t $ktype2  -f $OBJ/host_ca_key2 ||\
 	fail "ssh-keygen of host_ca_key failed"

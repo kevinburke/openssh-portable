@@ -58,21 +58,21 @@ test "$f" = "baz" || fail "user first match user@host, expected 'baz' got '$f'"
 verbose "pubkeyacceptedalgorithms"
 # Default set
 f=`${SSH} -GF none host | awk '/^pubkeyacceptedalgorithms /{print $2}'`
-expect_result_present "$f" "ssh-ed25519" "ssh-ed25519-cert-v01.*"
+expect_result_present "$f" "ssh-mldsa44-ed25519" "ssh-mldsa44-ed25519-cert"
 # Explicit override
-f=`${SSH} -GF none -opubkeyacceptedalgorithms=ssh-ed25519 host | \
+f=`${SSH} -GF none -opubkeyacceptedalgorithms=ssh-mldsa44-ed25519 host | \
     awk '/^pubkeyacceptedalgorithms /{print $2}'`
-expect_result_present "$f" "ssh-ed25519"
-expect_result_absent "$f" "ssh-ed25519-cert-v01.*"
+expect_result_present "$f" "ssh-mldsa44-ed25519"
+expect_result_absent "$f" "ssh-mldsa44-ed25519-cert"
 # Removal from default set
-f=`${SSH} -GF none -opubkeyacceptedalgorithms=-ssh-ed25519-cert* host | \
+f=`${SSH} -GF none -opubkeyacceptedalgorithms=-ssh-mldsa44-ed25519-cert* host | \
     awk '/^pubkeyacceptedalgorithms /{print $2}'`
-expect_result_present "$f" "ssh-ed25519"
-expect_result_absent "$f" "ssh-ed25519-cert-v01.*"
-f=`${SSH} -GF none -opubkeyacceptedalgorithms=-ssh-ed25519 host | \
+expect_result_present "$f" "ssh-mldsa44-ed25519"
+expect_result_absent "$f" "ssh-mldsa44-ed25519-cert"
+f=`${SSH} -GF none -opubkeyacceptedalgorithms=-ssh-mldsa44-ed25519 host | \
     awk '/^pubkeyacceptedalgorithms /{print $2}'`
-expect_result_present "$f" "ssh-ed25519-cert-v01.*"
-expect_result_absent "$f" "ssh-ed25519"
+expect_result_present "$f" "ssh-mldsa44-ed25519-cert"
+expect_result_absent "$f" "ssh-mldsa44-ed25519"
 # Removal of the entire default set is an error.
 ${SSH} -GF none '-opubkeyacceptedalgorithms=-*' host >/dev/null 2>&1 && \
 	fail "pubkeyacceptedalgorithms empty after removal accepted"

@@ -199,39 +199,6 @@ check_markers(char **cpp)
 	int ret = MRK_NONE;
 
 	while (*cp == '@') {
-		if (ret != MRK_NONE)
-			return MRK_ERROR;
-		if ((sp = strchr(cp, ' ')) == NULL &&
-		    (sp = strchr(cp, '\t')) == NULL)
-			return MRK_ERROR;
-		if (sp <= cp + 1 || sp >= cp + sizeof(marker))
-			return MRK_ERROR;
-		memcpy(marker, cp, sp - cp);
-		marker[sp - cp] = '\0';
-		if (strcmp(marker, CA_MARKER) == 0)
-			ret = MRK_CA;
-		else if (strcmp(marker, REVOKE_MARKER) == 0)
-			ret = MRK_REVOKE;
-		else
-			return MRK_ERROR;
-
-		cp = sp;
-		for (; *cp == ' ' || *cp == '\t'; cp++)
-			;
-	}
-	*cpp = cp;
-	return ret;
-}
-#endif
-
-#ifndef WITH_RUST_CRYPTO
-static HostkeyMarker
-check_markers(char **cpp)
-{
-	char marker[32], *sp, *cp = *cpp;
-	int ret = MRK_NONE;
-
-	while (*cp == '@') {
 		/* Only one marker is allowed */
 		if (ret != MRK_NONE)
 			return MRK_ERROR;

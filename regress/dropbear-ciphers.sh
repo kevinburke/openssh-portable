@@ -10,6 +10,8 @@ fi
 # Enable all support algorithms
 algs=`$SSH -Q key-sig | tr '\n' ,`
 cat >>$OBJ/sshd_proxy <<EOD
+KexAlgorithms +curve25519-sha256
+RequiredRSASize 2048
 PubkeyAcceptedAlgorithms $algs
 HostkeyAlgorithms $algs
 EOD

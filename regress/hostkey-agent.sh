@@ -15,7 +15,7 @@ echo "HostKeyAgent $SSH_AUTH_SOCK" >> $OBJ/sshd_proxy.orig
 
 trace "make CA key"
 
-${SSHKEYGEN} -qt ed25519 -f $OBJ/agent-ca -N '' || fatal "ssh-keygen CA"
+${SSHKEYGEN} -qt mldsa44-ed25519 -f $OBJ/agent-ca -N '' || fatal "ssh-keygen CA"
 
 trace "load hostkeys"
 for k in $SSH_KEYTYPES ; do
@@ -49,7 +49,7 @@ for k in $SSH_KEYTYPES ; do
 	fi
 done
 
-SSH_CERTTYPES=`ssh -Q key-sig | grep 'cert-v01@openssh.com' | maybe_filter_sk`
+SSH_CERTTYPES=`$SSH -Q key-sig | grep -- '-cert' | maybe_filter_sk`
 
 # Prepare sshd_proxy for certificates.
 cp $OBJ/sshd_proxy.orig $OBJ/sshd_proxy

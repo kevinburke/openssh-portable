@@ -7,6 +7,8 @@ if test "x$REGRESS_INTEROP_DROPBEAR" != "xyes" ; then
 	skip "dropbear interop tests not enabled"
 fi
 
+echo "PubkeyAcceptedAlgorithms +ssh-ed25519" >> "$OBJ/sshd_proxy"
+echo "HostKeyAlgorithms +ssh-ed25519" >> "$OBJ/sshd_proxy"
 cp $OBJ/sshd_proxy $OBJ/sshd_proxy.bak
 
 kex="curve25519-sha256 curve25519-sha256@libssh.org"

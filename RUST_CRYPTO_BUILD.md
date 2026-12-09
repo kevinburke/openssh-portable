@@ -6,6 +6,69 @@ Today this is beyond Phase 0 plumbing: several real crypto seams are routed
 through Rust, but the tree is not yet at full Rust parity for the
 `--without-openssl` algorithm set.
 
+## Deploying the new SSH defaults
+
+Both endpoints require an ML-KEM-768 hybrid for key exchange. They prefer
+`mlkem768x25519-sha256`. Builds with P-256 support also offer
+`mlkem768nistp256-sha256`. Both protect the session with ML-KEM even if the
+classical component fails. Clients and servers with no common hybrid will
+disconnect before authentication.
+
+Host keys, user keys, host-based authentication and certificate authorities
+default to ML-DSA composite signatures, ECDSA P-384 or RSA with SHA-2 and a
+minimum 3072-bit modulus. The RSA minimum applies to both the certificate
+holder and its CA. All three backends support `ssh-mldsa44-ed25519`. The
+OpenSSL build also supports `ssh-mldsa87-p384`. An RSA or P-384 trust anchor
+continues to depend on classical cryptography until you replace it.
+
+1. Stage clients, servers and automation that support the common composite.
+   Keep a console or an existing administration session open. On the server,
+   run the new `ssh-keygen -A` to generate missing host keys. If you configure
+   `HostKey` explicitly, add the new `ssh_host_mldsa44_ed25519_key` path.
+   Distribute its verified public key through your configuration system or
+   verify its fingerprint over an independent trusted channel.
+2. Generate user and service keys with `ssh-keygen -t mldsa44-ed25519` and
+   install the public keys in the relevant accounts. For certificates, create
+   separate composite host and user CAs on your signing systems, distribute
+   their public keys, and reissue host and user certificates with the intended
+   principals and lifetimes. Install the host certificates with
+   `HostCertificate`. Update client `@cert-authority` entries and the server's
+   `TrustedUserCAKeys` or per-account `cert-authority` entries.
+3. Run the new `sshd -t` before reloading. Inspect `ssh -G host` and
+   `sshd -T -C user=USER,host=HOST,addr=ADDRESS` for overrides that alter the
+   algorithms or RSA minimum. Test each administrative and automation path
+   with a fresh connection, including jump hosts and agent forwarding if used.
+
+   ```sh
+   ssh -vv -oControlMaster=no -oControlPath=none -oBatchMode=yes \
+       -oPreferredAuthentications=publickey host true
+   ```
+
+   Check the negotiated KEX, host key, and user signing algorithm in the log.
+   For certificate deployments, inspect both CA fingerprints and signing
+   algorithms with `ssh-keygen -L -f cert.pub`.
+4. Remove superseded pins, CA entries and authorized keys, including ones
+   returned by external key lookup commands. Review host-based authentication,
+   agent constraints, DNS SSHFP trust if enabled, and any per-host exceptions.
+   Test again after removal, before closing the recovery session.
+
+If confidence in RSA or ECC changes, sites that have completed rotation can
+require the common composite for every SSH public-key authentication role.
+Apply these settings on clients and servers and repeat the fresh-login check.
+Sites that also require public-key user authentication can set
+`AuthenticationMethods publickey` on the server.
+
+```sshconfig
+KexAlgorithms mlkem768x25519-sha256
+HostKeyAlgorithms ssh-mldsa44-ed25519-cert,ssh-mldsa44-ed25519
+PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519-cert,ssh-mldsa44-ed25519
+HostbasedAcceptedAlgorithms ssh-mldsa44-ed25519-cert,ssh-mldsa44-ed25519
+CASignatureAlgorithms ssh-mldsa44-ed25519
+```
+
+The migration follows [Filippo Valsorda's SSH guidance](https://words.filippo.io/nsa-advisory/)
+and the [NSA advisory](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/).
+
 ## Current Support Matrix
 
 Rust-backed today:
@@ -771,7 +834,7 @@ Check that the binary was built in Rust mode:
 Current expected output includes:
 
 ```text
-OpenSSH_10.5p1 rust-crypto-v0.1.9, Rust crypto backend
+OpenSSH_10.6p2 rust-crypto-v0.1.9, Rust crypto backend
 ```
 
 You can also inspect linkage:
@@ -802,110 +865,26 @@ ldd ./ssh ./sshd ./ssh-pkcs11-helper ./ssh-sk-helper
 
 ## Validation commands
 
-The quickest real smoke tests for the current branch are forced handshakes
-against a server that already accepts Ed25519 user auth and offers an
-Ed25519 host key.
-
-Plain Curve25519 plus Rust-backed transport ciphers:
+Run the policy and rekey tests against fresh client and server binaries.
 
 ```sh
-./ssh -v \
-  -oBatchMode=yes \
-  -oConnectTimeout=10 \
-  -oKexAlgorithms=curve25519-sha256 \
-  -oHostKeyAlgorithms=ssh-ed25519 \
-  -oPubkeyAcceptedAlgorithms=ssh-ed25519 \
-  -c aes128-ctr \
-  -i ~/.ssh/id_ed25519 \
-  user@host true
-
-./ssh -v \
-  -oBatchMode=yes \
-  -oConnectTimeout=10 \
-  -oKexAlgorithms=curve25519-sha256 \
-  -oHostKeyAlgorithms=ssh-ed25519 \
-  -oPubkeyAcceptedAlgorithms=ssh-ed25519 \
-  -c aes192-ctr \
-  -i ~/.ssh/id_ed25519 \
-  user@host true
-
-./ssh -v \
-  -oBatchMode=yes \
-  -oConnectTimeout=10 \
-  -oKexAlgorithms=curve25519-sha256 \
-  -oHostKeyAlgorithms=ssh-ed25519 \
-  -oPubkeyAcceptedAlgorithms=ssh-ed25519 \
-  -c aes256-ctr \
-  -i ~/.ssh/id_ed25519 \
-  user@host true
-
-./ssh -v \
-  -oBatchMode=yes \
-  -oConnectTimeout=10 \
-  -oKexAlgorithms=curve25519-sha256 \
-  -oHostKeyAlgorithms=ssh-ed25519 \
-  -oPubkeyAcceptedAlgorithms=ssh-ed25519 \
-  -c chacha20-poly1305@openssh.com \
-  -i ~/.ssh/id_ed25519 \
-  user@host true
+make t-exec LTESTS="pq-defaults mlkem768nistp256"
 ```
 
-To exercise the Rust-backed NIST ECDH paths:
+With a verified composite host key and a matching authorized user key, you
+can also exercise the deployed defaults directly.
 
 ```sh
-./ssh -v \
-  -oBatchMode=yes \
-  -oConnectTimeout=10 \
-  -oKexAlgorithms=ecdh-sha2-nistp256 \
-  -oHostKeyAlgorithms=ssh-ed25519 \
-  -oPubkeyAcceptedAlgorithms=ssh-ed25519 \
-  -i ~/.ssh/id_ed25519 \
-  user@host true
-
-./ssh -v \
-  -oBatchMode=yes \
-  -oConnectTimeout=10 \
-  -oKexAlgorithms=ecdh-sha2-nistp384 \
-  -oHostKeyAlgorithms=ssh-ed25519 \
-  -oPubkeyAcceptedAlgorithms=ssh-ed25519 \
-  -i ~/.ssh/id_ed25519 \
-  user@host true
-
-./ssh -v \
-  -oBatchMode=yes \
-  -oConnectTimeout=10 \
-  -oKexAlgorithms=ecdh-sha2-nistp521 \
-  -oHostKeyAlgorithms=ssh-ed25519 \
-  -oPubkeyAcceptedAlgorithms=ssh-ed25519 \
-  -i ~/.ssh/id_ed25519 \
-  user@host true
+./ssh -vv -oBatchMode=yes -oControlPath=none -oIdentitiesOnly=yes \
+    -i ~/.ssh/id_mldsa44_ed25519 user@host true
 ```
 
-To exercise the Rust-backed X25519 helper through the hybrid KEX paths:
-
-```sh
-./ssh -v \
-  -oBatchMode=yes \
-  -oConnectTimeout=10 \
-  -oKexAlgorithms=sntrup761x25519-sha512 \
-  -oHostKeyAlgorithms=ssh-ed25519 \
-  -oPubkeyAcceptedAlgorithms=ssh-ed25519 \
-  -i ~/.ssh/id_ed25519 \
-  user@host true
-
-./ssh -v \
-  -oBatchMode=yes \
-  -oConnectTimeout=10 \
-  -oKexAlgorithms=mlkem768x25519-sha256 \
-  -oHostKeyAlgorithms=ssh-ed25519 \
-  -oPubkeyAcceptedAlgorithms=ssh-ed25519 \
-  -i ~/.ssh/id_ed25519 \
-  user@host true
-```
+The `kextype`, `keytype`, and `try-ciphers` regression tests explicitly select
+individual algorithms when exercising compatibility implementations.
 
 The important lines to look for are:
 
-- `OpenSSH_10.5p1 rust-crypto-v0.1.9, Rust crypto backend`
+- `OpenSSH_10.6p2 rust-crypto-v0.1.9, Rust crypto backend`
 - `kex: algorithm: ...`
 - `server->client cipher: ...`
 - `client->server cipher: ...`
@@ -936,7 +915,7 @@ To exercise the Rust-backed RSA path locally:
 
 ```sh
 printf 'rsa rust path\n' > /tmp/rust_rsa_msg
-./ssh-keygen -q -t rsa -b 2048 -N '' -f /tmp/rust_rsa_key
+./ssh-keygen -q -t rsa -b 3072 -N '' -f /tmp/rust_rsa_key
 ./ssh-keygen -Y sign -f /tmp/rust_rsa_key -n file /tmp/rust_rsa_msg
 ./ssh-keygen -Y check-novalidate -n file -s /tmp/rust_rsa_msg.sig < /tmp/rust_rsa_msg
 ./ssh -Q key
@@ -948,21 +927,21 @@ The important lines there are:
 - `ssh -Q key` includes `ssh-rsa`
 
 To exercise Rust-backed ECDSA host-key verification against a real server that
-offers `ecdsa-sha2-nistp256`:
+offers `ecdsa-sha2-nistp384`:
 
 ```sh
 ./ssh -vv \
   -oBatchMode=yes \
-  -oHostKeyAlgorithms=ecdsa-sha2-nistp256 \
-  -oPubkeyAcceptedAlgorithms=ssh-ed25519 \
-  -i ~/.ssh/id_ed25519 \
+  -oHostKeyAlgorithms=ecdsa-sha2-nistp384 \
+  -oPubkeyAcceptedAlgorithms=ssh-mldsa44-ed25519 \
+  -i ~/.ssh/id_mldsa44_ed25519 \
   user@host true
 ```
 
 The important lines there are:
 
-- `kex: host key algorithm: ecdsa-sha2-nistp256`
-- `Server host key: ecdsa-sha2-nistp256 ...`
+- `kex: host key algorithm: ecdsa-sha2-nistp384`
+- `Server host key: ecdsa-sha2-nistp384 ...`
 - `Host '...' is known and matches the ECDSA host key.`
 - `Authenticated to ... using "publickey".`
 - `Exit status 0`
@@ -1084,7 +1063,7 @@ P-256. It uses the upstream wire format: 1184-byte KEM public key plus a
 65-byte uncompressed SEC1 point from the client, and 1088-byte KEM ciphertext
 plus a 65-byte point from the server. The shared secret is the SSH string
 encoding of SHA-256(KEM secret || raw 32-byte ECDH secret), retaining leading
-zeros. This adds an available algorithm without changing the default order.
+zeros. The default proposals prefer the X25519 hybrid over this one.
 
 Tests cover malformed lengths, invalid points, noncanonical KEM public keys,
 ML-KEM's implicit ciphertext rejection, and deterministic vectors computed

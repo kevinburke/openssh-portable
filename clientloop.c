@@ -2665,6 +2665,11 @@ client_input_hostkeys(struct ssh *ssh)
 			    sshkey_ssh_name(key));
 			continue;
 		}
+		if ((r = sshkey_check_rsa_length(key,
+		    options.required_rsa_size)) != 0) {
+			debug_fr(r, "ignoring additional host key");
+			continue;
+		}
 		/* Ensure keys are unique */
 		for (i = 0; i < ctx->nkeys; i++) {
 			if (sshkey_equal(key, ctx->keys[i])) {

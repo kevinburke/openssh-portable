@@ -7,6 +7,11 @@ rm -f $OBJ/ca_key* $OBJ/explicit_agent* $OBJ/explicit_fs* \
 	$OBJ/agent_sk_notouch* $OBJ/agent_sk_verify* $OBJ/agent_normal_cert* \
 	$OBJ/agent_plain* $OBJ/id_ed25519*
 
+case "$SSH_KEYTYPES" in
+*sk-ssh-ed25519@openssh.com*) ;;
+*) skip "test requires an Ed25519 security key provider" ;;
+esac
+
 trace "start agent"
 eval `${SSHAGENT} ${EXTRA_AGENT_ARGS} -s` >/dev/null
 r=$?
@@ -50,6 +55,7 @@ ${SSHADD} $OBJ/explicit_agent >/dev/null 2>&1 || fatal "ssh-add explicit_agent f
 
 cat > $OBJ/ssh_config_prio <<EOF
 Host test
+	PubkeyAcceptedAlgorithms +*ed25519*
 	HostName 127.0.0.1
 	IdentityFile $OBJ/explicit_agent
 	IdentityFile $OBJ/explicit_fs
@@ -91,7 +97,8 @@ if ! cmp $OBJ/prio_identities.expected $OBJ/prio_identities.got >/dev/null 2>&1;
 fi
 
 trace "verify implicit key ordering"
-HOME=$OBJ ${SSH} -F /dev/null -Z test > $OBJ/prio_implicit.out 2>&1 || fatal "ssh -Z implicit failed"
+${SSH} -F /dev/null -o 'PubkeyAcceptedAlgorithms=+*ed25519*' -Z test \
+    > $OBJ/prio_implicit.out 2>&1 || fatal "ssh -Z implicit failed"
 
 cat > $OBJ/prio_implicit.expected <<EOF
 agent_sk_notouch ED25519-SK-CERT
@@ -102,17 +109,19 @@ agent_normal_cert ED25519
 agent_sk_verify ED25519-SK
 agent_sk_notouch ED25519-SK
 explicit_agent ED25519
-$HOME/.ssh/id_rsa RSA
-$HOME/.ssh/id_ecdsa ECDSA
-$HOME/.ssh/id_ecdsa384_sk 
-$HOME/.ssh/id_ecdsa_sk ECDSA-SK
-$HOME/.ssh/id_ed25519 ED25519
-$HOME/.ssh/id_ed25519_sk
-$HOME/.ssh/id_mldsa44_ed25519
-$HOME/.ssh/id_mldsa87_p384
+id_mldsa44_ed25519
+id_mldsa87_p384
+id_rsa
+id_ecdsa
+id_ecdsa384_sk
+id_ecdsa_sk
+id_ed25519
+id_ed25519_sk
 EOF
 
-awk '{print $1 " " $2}' <  $OBJ/prio_implicit.out > $OBJ/prio_implicit.got
+# Default identity paths may or may not exist on the machine running the test.
+awk '$1 ~ /\/.ssh\/id_/ { sub(/^.*\//, "", $1); print $1; next }
+    { print $1, $2 }' $OBJ/prio_implicit.out > $OBJ/prio_implicit.got
 if ! cmp $OBJ/prio_implicit.expected $OBJ/prio_implicit.got >/dev/null 2>&1; then
 	diff -u $OBJ/prio_implicit.expected $OBJ/prio_implicit.got
 	fail "unexpected implicit public key ordering"

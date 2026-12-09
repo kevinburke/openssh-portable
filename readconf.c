@@ -3009,18 +3009,16 @@ fill_default_options(Options * options)
 		    _PATH_SSH_CLIENT_ID_MLDSA44_ED25519, 0);
 		add_identity_file(options, "~/",
 		    _PATH_SSH_CLIENT_ID_MLDSA87_P384, 0);
+		add_identity_file(options, "~/", _PATH_SSH_CLIENT_ID_RSA, 0);
+		add_identity_file(options, "~/", _PATH_SSH_CLIENT_ID_ECDSA, 0);
 		add_identity_file(options, "~/",
 		    _PATH_SSH_CLIENT_ID_ECDSA384_SK, 0);
 		add_identity_file(options, "~/",
 		    _PATH_SSH_CLIENT_ID_ECDSA_SK, 0);
 		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_ECDSA, 0);
-		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_ED25519_SK, 0);
-		add_identity_file(options, "~/",
 		    _PATH_SSH_CLIENT_ID_ED25519, 0);
 		add_identity_file(options, "~/",
-		    _PATH_SSH_CLIENT_ID_RSA, 0);
+		    _PATH_SSH_CLIENT_ID_ED25519_SK, 0);
 	}
 	if (options->escape_char == -1)
 		options->escape_char = '~';
@@ -3116,7 +3114,7 @@ fill_default_options(Options * options)
 		options->sk_provider = xstrdup("$SSH_SK_PROVIDER");
 #endif
 	if (options->required_rsa_size == -1)
-		options->required_rsa_size = SSH_RSA_MINIMUM_MODULUS_SIZE;
+		options->required_rsa_size = SSH_RSA_DEFAULT_REQUIRED_SIZE;
 	if (options->warn_weak_crypto == -1)
 		options->warn_weak_crypto = 1;
 	if (options->enable_escape_commandline == -1)

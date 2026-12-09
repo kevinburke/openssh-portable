@@ -418,15 +418,13 @@ Specifies which algorithms are allowed for signing of certificates
 by certificate authorities (CAs).
 The default is:
 .Bd -literal -offset indent
-ssh-ed25519,ecdsa-sha2-nistp256,
-ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,
-sk-ssh-ed25519@openssh.com,
+ssh-mldsa44-ed25519,
+ssh-mldsa87-p384,
+ecdsa-sha2-nistp384,
 sk-ecdsa-sha2-nistp384@openssh.com,
-sk-ecdsa-sha2-nistp256@openssh.com,
 webauthn-sk-ecdsa-sha2-nistp384@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp256@openssh.com,
-rsa-sha2-512,rsa-sha2-256,
-ssh-mldsa44-ed25519,ssh-mldsa87-p384
+rsa-sha2-512,
+rsa-sha2-256
 .Ed
 .Pp
 If the specified list begins with a
@@ -831,28 +829,16 @@ The default for this option is:
 .Bd -literal -offset 3n
 ssh-mldsa44-ed25519-cert,
 ssh-mldsa87-p384-cert,
-ecdsa-sha2-nistp384-cert-v01@openssh.com,
-ecdsa-sha2-nistp521-cert-v01@openssh.com,
-ssh-ed25519-cert-v01@openssh.com,
-ecdsa-sha2-nistp256-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
-sk-ssh-ed25519-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
-rsa-sha2-512-cert-v01@openssh.com,
-rsa-sha2-256-cert-v01@openssh.com,
 ssh-mldsa44-ed25519,
 ssh-mldsa87-p384,
+ecdsa-sha2-nistp384-cert-v01@openssh.com,
+sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
+rsa-sha2-512-cert-v01@openssh.com,
+rsa-sha2-256-cert-v01@openssh.com,
 ecdsa-sha2-nistp384,
-ecdsa-sha2-nistp521,
-ssh-ed25519,
-ecdsa-sha2-nistp256,
 sk-ecdsa-sha2-nistp384@openssh.com,
 webauthn-sk-ecdsa-sha2-nistp384@openssh.com,
-sk-ssh-ed25519@openssh.com,
-sk-ecdsa-sha2-nistp256@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp256@openssh.com,
 rsa-sha2-512,
 rsa-sha2-256
 .Ed
@@ -937,28 +923,16 @@ The default for this option is:
 .Bd -literal -offset 3n
 ssh-mldsa44-ed25519-cert,
 ssh-mldsa87-p384-cert,
-ecdsa-sha2-nistp384-cert-v01@openssh.com,
-ecdsa-sha2-nistp521-cert-v01@openssh.com,
-ssh-ed25519-cert-v01@openssh.com,
-ecdsa-sha2-nistp256-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
-sk-ssh-ed25519-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
-rsa-sha2-512-cert-v01@openssh.com,
-rsa-sha2-256-cert-v01@openssh.com,
 ssh-mldsa44-ed25519,
 ssh-mldsa87-p384,
+ecdsa-sha2-nistp384-cert-v01@openssh.com,
+sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
+rsa-sha2-512-cert-v01@openssh.com,
+rsa-sha2-256-cert-v01@openssh.com,
 ecdsa-sha2-nistp384,
-ecdsa-sha2-nistp521,
-ssh-ed25519,
-ecdsa-sha2-nistp256,
 sk-ecdsa-sha2-nistp384@openssh.com,
 webauthn-sk-ecdsa-sha2-nistp384@openssh.com,
-sk-ssh-ed25519@openssh.com,
-sk-ecdsa-sha2-nistp256@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp256@openssh.com,
 rsa-sha2-512,
 rsa-sha2-256
 .Ed
@@ -1155,10 +1129,7 @@ sntrup761x25519-sha512@openssh.com
 The default is:
 .Bd -literal -offset indent
 mlkem768x25519-sha256,
-sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,
-ecdh-sha2-nistp384,ecdh-sha2-nistp521,
-curve25519-sha256,curve25519-sha256@libssh.org,
-ecdh-sha2-nistp256
+mlkem768nistp256-sha256
 .Ed
 .Pp
 The list of supported key exchange algorithms may also be obtained using
@@ -1831,28 +1802,16 @@ The default for this option is:
 .Bd -literal -offset 3n
 ssh-mldsa44-ed25519-cert,
 ssh-mldsa87-p384-cert,
-ecdsa-sha2-nistp384-cert-v01@openssh.com,
-ecdsa-sha2-nistp521-cert-v01@openssh.com,
-ssh-ed25519-cert-v01@openssh.com,
-ecdsa-sha2-nistp256-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
-sk-ssh-ed25519-cert-v01@openssh.com,
-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
-rsa-sha2-512-cert-v01@openssh.com,
-rsa-sha2-256-cert-v01@openssh.com,
 ssh-mldsa44-ed25519,
 ssh-mldsa87-p384,
+ecdsa-sha2-nistp384-cert-v01@openssh.com,
+sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
+rsa-sha2-512-cert-v01@openssh.com,
+rsa-sha2-256-cert-v01@openssh.com,
 ecdsa-sha2-nistp384,
-ecdsa-sha2-nistp521,
-ssh-ed25519,
-ecdsa-sha2-nistp256,
 sk-ecdsa-sha2-nistp384@openssh.com,
 webauthn-sk-ecdsa-sha2-nistp384@openssh.com,
-sk-ssh-ed25519@openssh.com,
-sk-ecdsa-sha2-nistp256@openssh.com,
-webauthn-sk-ecdsa-sha2-nistp256@openssh.com,
 rsa-sha2-512,
 rsa-sha2-256
 .Ed
@@ -1957,9 +1916,9 @@ will accept.
 User and host-based authentication keys smaller than this limit will be
 refused.
 The default is
-.Cm 1024
+.Cm 3072
 bits.
-Note that this limit may only be raised from the default.
+The same limit applies to RSA certificate authority keys.
 .It Cm RevokedKeys
 Specifies revoked public keys file, or
 .Cm none

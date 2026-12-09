@@ -804,7 +804,7 @@ puttysetup() {
 
 	# Add a PuTTY key to authorized_keys
 	rm -f ${OBJ}/putty.rsa2
-	if ! "$PUTTYGEN" -t rsa -o ${OBJ}/putty.rsa2 \
+	if ! "$PUTTYGEN" -t rsa -b 3072 -o ${OBJ}/putty.rsa2 \
 	    --random-device=/dev/urandom \
 	    --new-passphrase /dev/null < /dev/null > /dev/null; then
 		echo "Your installed version of PuTTY is too old to support --new-passphrase, skipping test" >&2
@@ -985,7 +985,7 @@ EOF
 	# RSA key
 	RSA=${SSH_SOFTHSM_DIR}/RSA
 	RSAP8=${SSH_SOFTHSM_DIR}/RSAP8
-	$OPENSSL_BIN genpkey -algorithm rsa > $RSA 2>/dev/null || \
+	$OPENSSL_BIN genpkey -algorithm rsa -pkeyopt rsa_keygen_bits:3072 > $RSA 2>/dev/null || \
 	    fatal "genpkey RSA fail"
 	$OPENSSL_BIN pkcs8 -nocrypt -in $RSA > $RSAP8 || fatal "pkcs8 RSA fail"
 	softhsm2-util --slot "$slot" --label 01 --id 01 --pin "$TEST_SSH_PIN" \
@@ -997,7 +997,7 @@ EOF
 	EC=${SSH_SOFTHSM_DIR}/EC
 	ECP8=${SSH_SOFTHSM_DIR}/ECP8
 	$OPENSSL_BIN genpkey -genparam -algorithm ec \
-	    -pkeyopt ec_paramgen_curve:prime256v1 > $ECPARAM || \
+	    -pkeyopt ec_paramgen_curve:secp384r1 > $ECPARAM || \
 	    fatal "param EC fail"
 	$OPENSSL_BIN genpkey -paramfile $ECPARAM > $EC || \
 	    fatal "genpkey EC fail"

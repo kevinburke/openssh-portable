@@ -30,7 +30,7 @@ const KEY_ED25519_SK: c_int = 8;
 const KEY_ED25519_SK_CERT: c_int = 9;
 const KEY_MLDSA44_ED25519: c_int = 10;
 const KEY_MLDSA44_ED25519_CERT: c_int = 11;
-const KEY_UNSPEC: c_int = 12;
+const KEY_UNSPEC: c_int = 16;
 
 const SSH_ED25519: &[u8] = b"ssh-ed25519\0";
 const SSH_ED25519_CERT: &[u8] = b"ssh-ed25519-cert-v01@openssh.com\0";

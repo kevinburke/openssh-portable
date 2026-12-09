@@ -11,9 +11,9 @@ rm -f $OBJ/ssh_proxy[._]* $OBJ/command
 
 verbose "generate keys"
 for h in a b c d e x ca ; do
-	$SSHKEYGEN -q -t ed25519 -C host_$h -N '' -f $OBJ/host_$h || \
+	$SSHKEYGEN -q -t mldsa44-ed25519 -C host_$h -N '' -f $OBJ/host_$h || \
 		fatal "ssh-keygen hostkey failed"
-	$SSHKEYGEN -q -t ed25519 -C user_$h -N '' -f $OBJ/user_$h || \
+	$SSHKEYGEN -q -t mldsa44-ed25519 -C user_$h -N '' -f $OBJ/user_$h || \
 		fatal "ssh-keygen userkey failed"
 done
 

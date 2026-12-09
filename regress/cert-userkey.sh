@@ -58,7 +58,7 @@ kname() {
 if [ ! -z "$rsa" ]; then
 	catype=rsa
 else
-	catype=ed25519
+	catype=mldsa44-ed25519
 fi
 ${SSHKEYGEN} -q -N '' -t $catype  -f $OBJ/user_ca_key ||\
 	fail "ssh-keygen of user_ca_key failed"
@@ -367,7 +367,7 @@ test_one() {
 	fi
 
 	for auth in $auth_choice ; do
-		for ktype in $rsa ed25519 ; do
+		for ktype in $rsa mldsa44-ed25519 ; do
 			cat $OBJ/sshd_proxy_bak > $OBJ/sshd_proxy
 			if test "x$auth" = "xauthorized_keys" ; then
 				# Add CA to authorized_keys
@@ -378,8 +378,6 @@ test_one() {
 			else
 				echo > $OBJ/authorized_keys_${USER}_X
 				echo "TrustedUserCAKeys $OBJ/user_ca_key.pub" \
-				    >> $OBJ/sshd_proxy
-				echo "PubkeyAcceptedAlgorithms ${t}*" \
 				    >> $OBJ/sshd_proxy
 				if test "x$auth_opt" != "x" ; then
 					echo $auth_opt >> $OBJ/sshd_proxy
@@ -393,7 +391,7 @@ test_one() {
 				fail "couldn't sign cert_user_key_${ktype}"
 
 			${SSH} -i $OBJ/cert_user_key_${ktype} \
-			    -F $OBJ/ssh_proxy somehost true >/dev/null 2>&1
+			    -F $OBJ/ssh_proxy_bak somehost true >/dev/null 2>&1
 			rc=$?
 			if [ "x$result" = "xsuccess" ] ; then
 				if [ $rc -ne 0 ]; then

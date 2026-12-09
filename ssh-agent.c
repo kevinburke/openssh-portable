@@ -375,6 +375,12 @@ match_key_hop(const char *tag, const struct sshkey *key,
 
 	if (key == NULL)
 		return -1;
+	if (!sshkey_match_keyname_to_sigalgs(sshkey_ssh_name(key),
+	    KEX_DEFAULT_PK_ALG) ||
+	    sshkey_check_rsa_length(key, SSH_RSA_DEFAULT_REQUIRED_SIZE) != 0) {
+		debug_f("rejecting %s host key for %s", sshkey_type(key), hostname);
+		return -1;
+	}
 	/* XXX logspam */
 	if (log_level_get() >= SYSLOG_LEVEL_DEBUG3) {
 		if ((fp = sshkey_fingerprint(key, SSH_FP_HASH_DEFAULT,

@@ -80,7 +80,10 @@ sed -e "/HostKeyAlias.*localhost-with-alias/d" \
     -e "/Hostname.*127.0.0.1/d" \
     $OBJ/ssh_proxy.orig > $OBJ/ssh_proxy
 
-opts="-F $OBJ/ssh_proxy -oVerifyHostKeyDNS=yes"
+# The published DNS records correspond to these historical fixture keys.
+echo 'HostKeyAlgorithms +ssh-ed25519,ecdsa-sha2-nistp*' >> "$OBJ/sshd_proxy"
+echo 'RequiredRSASize 1024' >> "$OBJ/sshd_proxy"
+opts="-F $OBJ/ssh_proxy -oVerifyHostKeyDNS=yes -oRequiredRSASize=1024"
 
 if $SSH -Q key-plain | grep ssh-rsa >/dev/null; then
 	verbose "connect sshfp rsa"

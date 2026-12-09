@@ -44,11 +44,11 @@ ${SSH} -F $OBJ/ssh_config somehost true && fail "repeat authfail not rejected"
 conf "noauth:100s"
 ${SSH} -F $OBJ/ssh_config somehost true || fatal "basic connect failed"
 verbose "penalty for no authentication"
-${SSHKEYSCAN} -t ssh-ed25519 -p $PORT 127.0.0.1 >/dev/null || fatal "keyscan failed"
+${SSHKEYSCAN} -t ssh-mldsa44-ed25519 -p $PORT 127.0.0.1 >/dev/null || fatal "keyscan failed"
 sleep 2
 
 # Repeat attempt should be penalised
-${SSHKEYSCAN} -t ssh-ed25519 -p $PORT 127.0.0.1 >/dev/null 2>&1 && fail "keyscan not rejected"
+${SSHKEYSCAN} -t ssh-mldsa44-ed25519 -p $PORT 127.0.0.1 >/dev/null 2>&1 && fail "keyscan not rejected"
 
 # Authentication failures and invalid users must still incur their penalty
 # if the connection stalls until LoginGraceTime expires.

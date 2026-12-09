@@ -7,13 +7,17 @@ const KEY_ED25519: c_int = 2;
 const KEY_RSA_CERT: c_int = 3;
 const KEY_ECDSA_CERT: c_int = 4;
 const KEY_ED25519_CERT: c_int = 5;
-const KEY_ECDSA_SK: c_int = 6;
-const KEY_ECDSA_SK_CERT: c_int = 7;
+const KEY_ECDSA_P256_SK: c_int = 6;
+const KEY_ECDSA_P256_SK_CERT: c_int = 7;
 const KEY_ED25519_SK: c_int = 8;
 const KEY_ED25519_SK_CERT: c_int = 9;
 const KEY_MLDSA44_ED25519: c_int = 10;
 const KEY_MLDSA44_ED25519_CERT: c_int = 11;
-const KEY_UNSPEC: c_int = 12;
+const KEY_MLDSA87_P384: c_int = 12;
+const KEY_MLDSA87_P384_CERT: c_int = 13;
+const KEY_ECDSA_P384_SK: c_int = 14;
+const KEY_ECDSA_P384_SK_CERT: c_int = 15;
+const KEY_UNSPEC: c_int = 16;
 const NID_X9_62_PRIME256V1: c_int = 415;
 const NID_SECP384R1: c_int = 715;
 const NID_SECP521R1: c_int = 716;
@@ -81,7 +85,12 @@ fn matches_type_nid(entry: &RustSshkeyImpl, type_: c_int, nid: c_int) -> bool {
 fn is_ecdsa_variant(type_: c_int) -> bool {
     matches!(
         type_,
-        KEY_ECDSA | KEY_ECDSA_CERT | KEY_ECDSA_SK | KEY_ECDSA_SK_CERT
+        KEY_ECDSA
+            | KEY_ECDSA_CERT
+            | KEY_ECDSA_P256_SK
+            | KEY_ECDSA_P256_SK_CERT
+            | KEY_ECDSA_P384_SK
+            | KEY_ECDSA_P384_SK_CERT
     )
 }
 
@@ -91,10 +100,10 @@ fn parse_ecdsa_type_name(input: &[u8]) -> Option<c_int> {
     }
     match input {
         b"sk-ecdsa-sha2-nistp256@openssh.com" | b"webauthn-sk-ecdsa-sha2-nistp256@openssh.com" => {
-            Some(KEY_ECDSA_SK)
+            Some(KEY_ECDSA_P256_SK)
         }
         b"sk-ecdsa-sha2-nistp256-cert-v01@openssh.com"
-        | b"webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com" => Some(KEY_ECDSA_SK_CERT),
+        | b"webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com" => Some(KEY_ECDSA_P256_SK_CERT),
         _ => None,
     }
 }
@@ -116,10 +125,12 @@ pub(crate) fn sshkey_type_is_cert(type_: c_int) -> bool {
         type_,
         KEY_RSA_CERT
             | KEY_ECDSA_CERT
-            | KEY_ECDSA_SK_CERT
+            | KEY_ECDSA_P256_SK_CERT
             | KEY_ED25519_CERT
             | KEY_ED25519_SK_CERT
             | KEY_MLDSA44_ED25519_CERT
+            | KEY_MLDSA87_P384_CERT
+            | KEY_ECDSA_P384_SK_CERT
     )
 }
 
@@ -127,10 +138,12 @@ pub(crate) fn sshkey_type_plain(type_: c_int) -> c_int {
     match type_ {
         KEY_RSA_CERT => KEY_RSA,
         KEY_ECDSA_CERT => KEY_ECDSA,
-        KEY_ECDSA_SK_CERT => KEY_ECDSA_SK,
+        KEY_ECDSA_P256_SK_CERT => KEY_ECDSA_P256_SK,
         KEY_ED25519_CERT => KEY_ED25519,
         KEY_ED25519_SK_CERT => KEY_ED25519_SK,
         KEY_MLDSA44_ED25519_CERT => KEY_MLDSA44_ED25519,
+        KEY_ECDSA_P384_SK_CERT => KEY_ECDSA_P384_SK,
+        KEY_MLDSA87_P384_CERT => KEY_MLDSA87_P384,
         _ => type_,
     }
 }
@@ -139,16 +152,21 @@ pub(crate) fn sshkey_type_certified(type_: c_int) -> Option<c_int> {
     match type_ {
         KEY_RSA => Some(KEY_RSA_CERT),
         KEY_ECDSA => Some(KEY_ECDSA_CERT),
-        KEY_ECDSA_SK => Some(KEY_ECDSA_SK_CERT),
+        KEY_ECDSA_P256_SK => Some(KEY_ECDSA_P256_SK_CERT),
         KEY_ED25519 => Some(KEY_ED25519_CERT),
         KEY_ED25519_SK => Some(KEY_ED25519_SK_CERT),
         KEY_MLDSA44_ED25519 => Some(KEY_MLDSA44_ED25519_CERT),
+        KEY_ECDSA_P384_SK => Some(KEY_ECDSA_P384_SK_CERT),
+        KEY_MLDSA87_P384 => Some(KEY_MLDSA87_P384_CERT),
         _ => None,
     }
 }
 
 pub(crate) fn sshkey_type_is_sk(type_: c_int) -> bool {
-    matches!(sshkey_type_plain(type_), KEY_ECDSA_SK | KEY_ED25519_SK)
+    matches!(
+        sshkey_type_plain(type_),
+        KEY_ECDSA_P256_SK | KEY_ECDSA_P384_SK | KEY_ED25519_SK
+    )
 }
 
 pub(crate) fn sshkey_new_plan(
@@ -246,8 +264,8 @@ pub(crate) fn sshkey_sigalg_match_plan(
     Some(match type_ {
         KEY_RSA => SSHKEY_SIGALG_MATCH_RSA,
         KEY_RSA_CERT => SSHKEY_SIGALG_MATCH_RSA_CERT,
-        KEY_ECDSA_SK => SSHKEY_SIGALG_MATCH_ECDSA_SK,
-        KEY_ECDSA_SK_CERT => SSHKEY_SIGALG_MATCH_ECDSA_SK_CERT,
+        KEY_ECDSA_P256_SK => SSHKEY_SIGALG_MATCH_ECDSA_SK,
+        KEY_ECDSA_P256_SK_CERT => SSHKEY_SIGALG_MATCH_ECDSA_SK_CERT,
         _ => SSHKEY_SIGALG_MATCH_DIRECT,
     })
 }
@@ -957,7 +975,7 @@ mod tests {
         assert!(sshkey_type_is_cert(KEY_RSA_CERT));
         assert!(!sshkey_type_is_cert(KEY_RSA));
         assert!(sshkey_type_is_cert(KEY_MLDSA44_ED25519_CERT));
-        assert_eq!(sshkey_type_plain(KEY_ECDSA_SK_CERT), KEY_ECDSA_SK);
+        assert_eq!(sshkey_type_plain(KEY_ECDSA_P256_SK_CERT), KEY_ECDSA_P256_SK);
         assert_eq!(sshkey_type_plain(KEY_ED25519_CERT), KEY_ED25519);
         assert_eq!(
             sshkey_type_plain(KEY_MLDSA44_ED25519_CERT),
@@ -968,7 +986,10 @@ mod tests {
             sshkey_type_certified(KEY_MLDSA44_ED25519),
             Some(KEY_MLDSA44_ED25519_CERT)
         );
-        assert_eq!(sshkey_type_certified(KEY_ECDSA_SK), Some(KEY_ECDSA_SK_CERT));
+        assert_eq!(
+            sshkey_type_certified(KEY_ECDSA_P256_SK),
+            Some(KEY_ECDSA_P256_SK_CERT)
+        );
         assert_eq!(sshkey_type_certified(KEY_RSA_CERT), None);
         assert!(sshkey_type_is_sk(KEY_ED25519_SK_CERT));
         assert!(!sshkey_type_is_sk(KEY_RSA_CERT));
@@ -1009,7 +1030,7 @@ mod tests {
             ))
         );
         assert_eq!(
-            sshkey_new_plan(KEY_ECDSA_SK, entry_ptrs.as_ptr(), entry_ptrs.len()),
+            sshkey_new_plan(KEY_ECDSA_P256_SK, entry_ptrs.as_ptr(), entry_ptrs.len()),
             Some((false, NO_IMPL_INDEX, false))
         );
     }
@@ -1086,8 +1107,8 @@ mod tests {
         );
         assert_eq!(
             sshkey_equal_public_plan(
-                KEY_ECDSA_SK,
-                KEY_ECDSA_SK,
+                KEY_ECDSA_P256_SK,
+                KEY_ECDSA_P256_SK,
                 entry_ptrs.as_ptr(),
                 entry_ptrs.len()
             ),
@@ -1118,8 +1139,8 @@ mod tests {
         );
         assert_eq!(
             sshkey_equal_plan(
-                KEY_ECDSA_SK,
-                KEY_ECDSA_SK,
+                KEY_ECDSA_P256_SK,
+                KEY_ECDSA_P256_SK,
                 entry_ptrs.as_ptr(),
                 entry_ptrs.len()
             ),

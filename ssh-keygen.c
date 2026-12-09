@@ -68,7 +68,11 @@
 #include "ssh-pkcs11.h"
 #endif
 
+#ifdef USE_MLDSA
+#define DEFAULT_KEY_TYPE_NAME "mldsa44-ed25519"
+#else
 #define DEFAULT_KEY_TYPE_NAME "ecdsa"
+#endif
 
 /*
  * Default number of bits in the RSA and ECDSA keys.  These value can be
@@ -1092,7 +1096,7 @@ do_fingerprint(struct passwd *pw)
 	exit(0);
 }
 
-static void
+static int
 do_gen_all_hostkeys(struct passwd *pw)
 {
 	struct {
@@ -1100,11 +1104,10 @@ do_gen_all_hostkeys(struct passwd *pw)
 		char *key_type_display;
 		char *path;
 	} key_types[] = {
-#ifdef WITH_OPENSSL
+#if defined(WITH_OPENSSL) || defined(WITH_RUST_CRYPTO)
 		{ "rsa", "RSA" ,_PATH_HOST_RSA_KEY_FILE },
 		{ "ecdsa", "ECDSA",_PATH_HOST_ECDSA_KEY_FILE },
-#endif /* WITH_OPENSSL */
-		{ "ed25519", "ED25519",_PATH_HOST_ED25519_KEY_FILE },
+#endif
 #ifdef USE_MLDSA
 		{ "mldsa44-ed25519", "MLDSA44-ED25519",
 		     _PATH_HOST_MLDSA44_ED25519_KEY_FILE },
@@ -1117,7 +1120,7 @@ do_gen_all_hostkeys(struct passwd *pw)
 	};
 
 	uint32_t bits = 0;
-	int first = 0;
+	int first = 0, ret = 0;
 	struct stat st;
 	struct sshkey *private, *public;
 	char comment[KEY_COMMENT_MAX], *prv_tmp, *pub_tmp, *prv_file, *pub_file;
@@ -1203,10 +1206,12 @@ do_gen_all_hostkeys(struct passwd *pw)
 		if (rename(prv_tmp, prv_file) != 0) {
 			error("Unable to move %s into position: %s",
 			    key_types[i].path, strerror(errno));
- failnext:
-			first = 0;
-			goto next;
+			goto failnext;
 		}
+		goto next;
+ failnext:
+		first = 0;
+		ret = 1;
  next:
 		sshkey_free(private);
 		sshkey_free(public);
@@ -1217,6 +1222,7 @@ do_gen_all_hostkeys(struct passwd *pw)
 	}
 	if (first != 0)
 		printf("\n");
+	return ret;
 }
 
 struct known_hosts_ctx {
@@ -4510,7 +4516,7 @@ main(int argc, char **argv)
 	}
 
 	if (gen_all_hostkeys) {
-		do_gen_all_hostkeys(pw);
+		ret = do_gen_all_hostkeys(pw);
 		goto done;
 	}
 
