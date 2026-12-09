@@ -1,5 +1,10 @@
-See https://www.openssh.com/releasenotes.html for the release
-notes.
+This fork of Portable OpenSSH requires ML-KEM hybrid key exchange and
+prefers ML-DSA composite keys for authentication by default. See README.md
+for supported algorithms and RUST_CRYPTO_RELEASE_NOTES.md for changes
+since the last release. Before upgrading an SSH server, follow "Deploying
+the new SSH defaults" in RUST_CRYPTO_BUILD.md to rotate keys and CAs.
+
+Upstream OpenSSH release notes are at https://www.openssh.com/releasenotes.html.
 
 Please read https://www.openssh.com/report.html for bug reporting
 instructions and note that we do not use Github for bug reporting.
