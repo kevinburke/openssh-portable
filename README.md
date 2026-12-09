@@ -11,9 +11,35 @@ OpenSSH is a complete implementation of the SSH protocol (version 2) for secure 
 
 This is a port of OpenBSD's [OpenSSH](https://openssh.com) to most Unix-like operating systems, including Linux, OS X and Cygwin. Portable OpenSSH polyfills OpenBSD APIs that are not available elsewhere, adds sshd sandboxing for more operating systems and includes support for OS-native authentication and auditing (e.g. using PAM).
 
+## Cryptographic defaults in this fork
+
+This branch is based on OpenSSH 10.6p2. Its client and server require an
+ML-KEM-768 hybrid for key exchange by default. The OpenSSL, Rust and
+bundled C builds all prefer
+`mlkem768x25519-sha256`. The OpenSSL and Rust builds also offer
+`mlkem768nistp256-sha256`, which combines ML-KEM with P-256. A peer that
+offers only standalone ECDH or finite-field Diffie–Hellman cannot connect.
+
+For host keys, user keys, host-based authentication and certificate authorities
+(CAs), the defaults prefer ML-DSA composite signatures. OpenSSL, Rust and
+bundled C all support `ssh-mldsa44-ed25519`. OpenSSL also supports
+`ssh-mldsa87-p384`. The OpenSSL and Rust builds accept ECDSA P-384 and RSA
+with SHA-2 during migration. RSA keys must be at least 3072 bits, including
+RSA CAs that sign otherwise acceptable keys.
+
+**Before upgrading**, provision a host key clients can verify and a user
+credential the server will accept. Standalone Ed25519 and ECDSA P-256 keys,
+including trusted CAs of those types, are disabled by default. The new
+`ssh-keygen` generates ML-DSA-44/Ed25519 keys by default in all three builds.
+Keep an administrative session open until a fresh login succeeds.
+[Host key and CA migration guide](RUST_CRYPTO_BUILD.md#deploying-the-new-ssh-defaults).
+
 ## Documentation
 
-The official documentation for OpenSSH are the man pages for each tool:
+The configuration manuals in this tree list the fork's algorithm defaults.
+[ssh_config(5)](ssh_config.5) and [sshd_config(5)](sshd_config.5).
+
+Upstream also publishes manuals for the individual tools.
 
 * [ssh(1)](https://man.openbsd.org/ssh.1)
 * [sshd(8)](https://man.openbsd.org/sshd.8)
@@ -26,7 +52,12 @@ The official documentation for OpenSSH are the man pages for each tool:
 
 ## Stable Releases
 
-Stable release tarballs are available from a number of [download mirrors](https://www.openssh.com/portable.html#downloads). We recommend the use of a stable release for most users. Please read the [release notes](https://www.openssh.com/releasenotes.html) for details of recent changes and potential incompatibilities.
+The new defaults are unreleased changes since `rust-crypto-v0.1.9`.
+[Fork release notes](RUST_CRYPTO_RELEASE_NOTES.md).
+
+Upstream publishes its stable Portable OpenSSH tarballs and release notes.
+[Upstream downloads](https://www.openssh.com/portable.html#downloads) ·
+[Upstream release notes](https://www.openssh.com/releasenotes.html).
 
 ## Building Portable OpenSSH
 
@@ -57,11 +88,10 @@ See the [Build-time Customisation](#build-time-customisation) section below for 
 
 ### Building from git
 
-If building from the git master branch, you'll need [autoconf](https://www.gnu.org/software/autoconf/) installed to build the ``configure`` script. The following commands will check out and build portable OpenSSH from git:
+From a checkout of this fork, use Autoconf to generate `configure`, then
+build and test the OpenSSL variant.
 
-```
-git clone https://github.com/openssh/openssh-portable # or https://anongit.mindrot.org/openssh.git
-cd openssh-portable
+```sh
 autoreconf
 ./configure
 make && make tests

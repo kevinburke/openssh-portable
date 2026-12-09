@@ -10,8 +10,8 @@ through Rust, but the tree is not yet at full Rust parity for the
 
 Both endpoints require an ML-KEM-768 hybrid for key exchange. They prefer
 `mlkem768x25519-sha256`. Builds with P-256 support also offer
-`mlkem768nistp256-sha256`. Both protect the session with ML-KEM even if the
-classical component fails. Clients and servers with no common hybrid will
+`mlkem768nistp256-sha256`. Both derive session keys from the ML-KEM and
+classical shared secrets. Clients and servers with no common hybrid will
 disconnect before authentication.
 
 Host keys, user keys, host-based authentication and certificate authorities
@@ -26,7 +26,9 @@ continues to depend on classical cryptography until you replace it.
    run the new `ssh-keygen -A` to generate missing host keys. If you configure
    `HostKey` explicitly, add the new `ssh_host_mldsa44_ed25519_key` path.
    Distribute its verified public key through your configuration system or
-   verify its fingerprint over an independent trusted channel.
+   verify its fingerprint over an independent trusted channel. If clients
+   currently use DNS SSHFP, provision the composite key or its host CA in
+   `known_hosts` before switching. [SSHFP support in this fork](README.dns).
 2. Generate user and service keys with `ssh-keygen -t mldsa44-ed25519` and
    install the public keys in the relevant accounts. For certificates, create
    separate composite host and user CAs on your signing systems, distribute
@@ -40,11 +42,12 @@ continues to depend on classical cryptography until you replace it.
    with a fresh connection, including jump hosts and agent forwarding if used.
 
    ```sh
-   ssh -vv -oControlMaster=no -oControlPath=none -oBatchMode=yes \
+   ssh -vvv -oControlMaster=no -oControlPath=none -oBatchMode=yes \
        -oPreferredAuthentications=publickey host true
    ```
 
-   Check the negotiated KEX, host key, and user signing algorithm in the log.
+   Check `kex: algorithm:`, `kex: host key algorithm:`, and the user
+   authentication line containing `signing using` in the log.
    For certificate deployments, inspect both CA fingerprints and signing
    algorithms with `ssh-keygen -L -f cert.pub`.
 4. Remove superseded pins, CA entries and authorized keys, including ones

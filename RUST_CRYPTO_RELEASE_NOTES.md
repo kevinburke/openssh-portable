@@ -1,3 +1,24 @@
+# Unreleased
+
+The fork now tracks upstream OpenSSH 10.6p2. These changes apply to both
+`ssh` and `sshd` across the OpenSSL, Rust and bundled C builds.
+
+- Key exchange requires an ML-KEM-768 hybrid by default. Peers with no
+  shared hybrid disconnect before authentication.
+- Host, user and host-based authentication prefer ML-DSA composite keys.
+  The same policy applies to certificate signers. P-384 and RSA with SHA-2
+  are transitional options on builds that support them. The default RSA
+  minimum is 3072 bits for both the certified key and its CA.
+- `ssh-keygen` defaults to ML-DSA-44/Ed25519 when available. `ssh-keygen -A`
+  generates missing default host keys and exits with an error if generation
+  fails. Clients look for composite identities first among default key files.
+
+An upgrade can interrupt access if either endpoint relies on standalone
+Ed25519, ECDSA P-256, or an undersized RSA key. This includes deployments
+where only the CA uses a retired key type. Stage replacement credentials
+and verify a fresh login before removing the old trust anchors.
+[Deployment guide](RUST_CRYPTO_BUILD.md#deploying-the-new-ssh-defaults).
+
 # rust-crypto-v0.1.9
 
 Rust crypto backend fork based on OpenSSH 10.5p1.

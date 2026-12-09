@@ -133,6 +133,11 @@ https://github.com/pjk/libcbor
 2. Building / Installation
 --------------------------
 
+Before upgrading a running server, follow "Deploying the new SSH defaults"
+in RUST_CRYPTO_BUILD.md. Both peers need an ML-KEM hybrid, an acceptable
+host key and, for public-key login, an acceptable user key. Stage new
+credentials and trust anchors while you still have administrative access.
+
 To install OpenSSH with default options:
 
 ./configure
@@ -237,26 +242,22 @@ CC="/usr/foo/cc" CFLAGS="-O" LDFLAGS="-s" LIBS="-lrubbish" ./configure
 3. Configuration
 ----------------
 
-The runtime configuration files are installed by in ${prefix}/etc or
-whatever you specified as your --sysconfdir (/usr/local/etc by default).
-
-The default configuration should be instantly usable, though you should
-review it to ensure that it matches your security requirements.
-
-To generate a host key, run "make host-key". Alternately you can do so
-manually using the following commands:
-
-    ssh-keygen -t [type] -f /etc/ssh/ssh_host_key -N ""
-
-for each of the types you wish to generate (rsa, ed25519 or ecdsa) or
+The runtime configuration files and default host keys reside in the
+configured --sysconfdir (${prefix}/etc, normally /usr/local/etc).
+Use the new build's ssh-keygen to generate any missing default host keys
+in that directory.
 
     ssh-keygen -A
 
-to generate keys for all supported types.
+All three backends generate ssh_host_mldsa44_ed25519_key. OpenSSL and
+Rust also generate RSA-3072 and ECDSA P-384 keys, and OpenSSL generates
+ssh_host_mldsa87_p384_key. Existing nonempty host key files are preserved.
+A key generation failure returns a nonzero exit status.
 
-Replacing /etc/ssh with the correct path to the configuration directory.
-(${prefix}/etc or whatever you specified with --sysconfdir during
-configuration).
+If sshd_config lists HostKey files explicitly, add the new composite key's
+path. Distribute its verified public key or install a host certificate
+signed by a CA trusted by clients. Run the new sshd -t before reloading
+the service and verify a fresh login before closing the existing session.
 
 If you have configured OpenSSH with EGD/prngd support, ensure that EGD or
 prngd is running and has collected some entropy first.

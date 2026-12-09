@@ -6,6 +6,16 @@ in https://tools.ietf.org/html/rfc4255. The document contains very brief
 instructions on how to use this feature. Configuring DNS is out of the
 scope of this document.
 
+This fork supports SSHFP records for RSA, ECDSA and Ed25519. For an
+ML-DSA composite host key, distribute its verified public key in
+known_hosts or distribute a trusted host CA there and install the signed
+host certificate on the server. If you currently rely on VerifyHostKeyDNS,
+establish that trust before switching to the composite key.
+
+When given a composite public key, ssh-keygen -r reports an unsupported
+algorithm on stderr and can exit successfully with empty output. Check
+that the expected records are present before publishing a zone update.
+
 
 (1) Server: Generate and publish the DNS RR
 
@@ -15,8 +25,8 @@ public host key, use the following command:
 	ssh-keygen -r hostname -f keyfile -g
 
 where "hostname" is your fully qualified hostname and "keyfile" is the
-file containing the public host key file. If you have multiple keys,
-you should generate one RR for each key.
+file containing the public host key. If you use DNS to verify several
+hosts or key types, publish the SSHFP records for each supported key.
 
 In the example above, ssh-keygen will print the fingerprint in a
 generic DNS RR format parsable by most modern name server
