@@ -52,7 +52,7 @@ Upstream also publishes manuals for the individual tools.
 
 ## Stable Releases
 
-The new defaults are unreleased changes since `rust-crypto-v0.1.9`.
+The new defaults are part of `rust-crypto-v0.2.0`.
 [Fork release notes](RUST_CRYPTO_RELEASE_NOTES.md).
 
 Upstream publishes its stable Portable OpenSSH tarballs and release notes.

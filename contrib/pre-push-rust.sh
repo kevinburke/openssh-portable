@@ -28,8 +28,12 @@ docker info >/dev/null
 # Preserve both paths inside Docker so ci-repro can create its worktree.
 git_common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
 run_docker() {
+	# Git runs as root in the image. Trust the mounted checkout for this
+	# container without changing the host's Git configuration.
 	docker run --rm --volume "$repo_root:$repo_root" \
 	    --volume "$git_common_dir:$git_common_dir" \
+	    --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory \
+	    --env "GIT_CONFIG_VALUE_0=$repo_root" \
 	    --workdir "$repo_root" "$@"
 }
 

@@ -1600,7 +1600,7 @@ do_change_passphrase(struct passwd *pw, char * const *opts, size_t nopts)
  * Print the SSHFP RR.
  */
 static int
-do_print_resource_record(struct passwd *pw, char *fname, char *hname,
+do_print_resource_record(const char *fname, const char *hname,
     int print_generic, char * const *opts, size_t nopts)
 {
 	struct sshkey *public;
@@ -1614,24 +1614,22 @@ do_print_resource_record(struct passwd *pw, char *fname, char *hname,
 		if ((p = strprefix(opts[i], "hashalg=", 1)) != NULL) {
 			if ((hash = ssh_digest_alg_by_name(p)) == -1)
 				fatal("Unsupported hash algorithm");
-		} else {
-			error("Invalid option \"%s\"", opts[i]);
-			return SSH_ERR_INVALID_ARGUMENT;
-		}
+		} else
+			fatal("Invalid option \"%s\"", opts[i]);
 	}
 	if (fname == NULL)
 		fatal_f("no filename");
 	if (stat(fname, &st) == -1) {
-		if (errno == ENOENT)
+		if (errno == ENOENT && !have_identity)
 			return 0;
 		fatal("%s: %s", fname, strerror(errno));
 	}
 	if ((r = sshkey_load_public(fname, &public, &comment)) != 0)
 		fatal_r(r, "Failed to read v2 public key from \"%s\"", fname);
-	export_dns_rr(hname, public, stdout, print_generic, hash);
+	r = export_dns_rr(hname, public, stdout, print_generic, hash);
 	sshkey_free(public);
 	free(comment);
-	return 1;
+	return r;
 }
 
 /*
@@ -4016,26 +4014,24 @@ main(int argc, char **argv)
 		unsigned int n = 0;
 
 		if (have_identity) {
-			n = do_print_resource_record(pw, identity_file,
+			n = do_print_resource_record(identity_file,
 			    rr_hostname, print_generic, opts, nopts);
-			if (n == 0)
-				fatal("%s: %s", identity_file, strerror(errno));
-			exit(0);
 		} else {
-
-			n += do_print_resource_record(pw,
+			n += do_print_resource_record(
 			    _PATH_HOST_RSA_KEY_FILE, rr_hostname,
 			    print_generic, opts, nopts);
-			n += do_print_resource_record(pw,
+			n += do_print_resource_record(
 			    _PATH_HOST_ECDSA_KEY_FILE, rr_hostname,
 			    print_generic, opts, nopts);
-			n += do_print_resource_record(pw,
+			n += do_print_resource_record(
 			    _PATH_HOST_ED25519_KEY_FILE, rr_hostname,
 			    print_generic, opts, nopts);
-			if (n == 0)
-				fatal("no keys found.");
-			exit(0);
 		}
+		if (n == 0)
+			fatal("no SSHFP records generated");
+		if (fflush(stdout) == EOF || ferror(stdout))
+			fatal("write SSHFP records: %s", strerror(errno));
+		exit(0);
 	}
 
 	if (do_gen_candidates || do_screen_candidates) {
