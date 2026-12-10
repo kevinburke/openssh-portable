@@ -36,6 +36,18 @@ continues to depend on classical cryptography until you replace it.
    principals and lifetimes. Install the host certificates with
    `HostCertificate`. Update client `@cert-authority` entries and the server's
    `TrustedUserCAKeys` or per-account `cert-authority` entries.
+
+   During a rolling upgrade from `rust-crypto-v0.1.9`, that version can
+   already use raw ML-DSA-44/Ed25519 host and user keys. Before switching
+   to certificates signed by the new CA, add the following setting on each
+   v0.1.9 client that verifies host certificates and each v0.1.9 server
+   that verifies user certificates. Keep the existing trust path until a
+   fresh login succeeds. The new release accepts this signer by default.
+
+   ```sshconfig
+   CASignatureAlgorithms +ssh-mldsa44-ed25519
+   ```
+
 3. Run the new `sshd -t` before reloading. Inspect `ssh -G host` and
    `sshd -T -C user=USER,host=HOST,addr=ADDRESS` for overrides that alter the
    algorithms or RSA minimum. Test each administrative and automation path
@@ -837,7 +849,7 @@ Check that the binary was built in Rust mode:
 Current expected output includes:
 
 ```text
-OpenSSH_10.6p2 rust-crypto-v0.1.9, Rust crypto backend
+OpenSSH_10.6p2 rust-crypto-v0.2.0, Rust crypto backend
 ```
 
 You can also inspect linkage:
@@ -887,7 +899,7 @@ individual algorithms when exercising compatibility implementations.
 
 The important lines to look for are:
 
-- `OpenSSH_10.6p2 rust-crypto-v0.1.9, Rust crypto backend`
+- `OpenSSH_10.6p2 rust-crypto-v0.2.0, Rust crypto backend`
 - `kex: algorithm: ...`
 - `server->client cipher: ...`
 - `client->server cipher: ...`

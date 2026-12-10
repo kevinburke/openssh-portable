@@ -13,8 +13,8 @@ host certificate on the server. If you currently rely on VerifyHostKeyDNS,
 establish that trust before switching to the composite key.
 
 When given a composite public key, ssh-keygen -r reports an unsupported
-algorithm on stderr and can exit successfully with empty output. Check
-that the expected records are present before publishing a zone update.
+algorithm and exits with a nonzero status. Check that the expected
+records are present before publishing a zone update.
 
 
 (1) Server: Generate and publish the DNS RR

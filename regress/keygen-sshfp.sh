@@ -4,6 +4,22 @@
 tid="keygen-sshfp"
 
 trace "keygen fingerprints"
+for args in "-O unsupported" "-O hashalg=sha512"; do
+	if ${SSHKEYGEN} -r test $args -f "${SRC}/ed25519_openssh.pub" \
+	    > "$OBJ/sshfp.out" 2>/dev/null; then
+		fail "unexpected SSHFP success for $args"
+	fi
+	[ ! -s "$OBJ/sshfp.out" ] || fail "unexpected SSHFP output for $args"
+done
+for key in ssh-mldsa44-ed25519 ssh-mldsa87-p384; do
+	[ -f "$OBJ/$key.pub" ] || continue
+	if ${SSHKEYGEN} -r test -f "$OBJ/$key.pub" \
+	    > "$OBJ/sshfp.out" 2>/dev/null; then
+		fail "unexpected SSHFP success for $key"
+	fi
+	[ ! -s "$OBJ/sshfp.out" ] || fail "unexpected SSHFP output for $key"
+done
+
 fp=`${SSHKEYGEN} -r test -f ${SRC}/ed25519_openssh.pub | \
     awk '$5=="1"{print $6}'`
 if [ "$fp" != "8a8647a7567e202ce317e62606c799c53d4c121f" ]; then

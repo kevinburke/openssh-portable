@@ -1,4 +1,4 @@
-# Unreleased
+# rust-crypto-v0.2.0
 
 The fork now tracks upstream OpenSSH 10.6p2. These changes apply to both
 `ssh` and `sshd` across the OpenSSL, Rust and bundled C builds.
@@ -12,11 +12,15 @@ The fork now tracks upstream OpenSSH 10.6p2. These changes apply to both
 - `ssh-keygen` defaults to ML-DSA-44/Ed25519 when available. `ssh-keygen -A`
   generates missing default host keys and exits with an error if generation
   fails. Clients look for composite identities first among default key files.
+- `ssh-keygen -r` now exits unsuccessfully when it cannot generate an SSHFP
+  record, including when given a composite key.
 
 An upgrade can interrupt access if either endpoint relies on standalone
 Ed25519, ECDSA P-256, or an undersized RSA key. This includes deployments
 where only the CA uses a retired key type. Stage replacement credentials
 and verify a fresh login before removing the old trust anchors.
+When upgrading from v0.1.9, enable `CASignatureAlgorithms +ssh-mldsa44-ed25519`
+on old endpoints before they need to verify certificates signed by the new CA.
 [Deployment guide](RUST_CRYPTO_BUILD.md#deploying-the-new-ssh-defaults).
 
 # rust-crypto-v0.1.9
