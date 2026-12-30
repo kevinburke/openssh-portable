@@ -24,8 +24,9 @@ elif [ -z "${SUDO}" ]; then
 elif [ "${TEST_SSH_HOSTBASED_AUTH}" = "setupandrun" ]; then
 	verbose "setting up system for hostbased auth"
 	knownhosts=`$SSH -G localhost | \
-	    awk '$1=="globalknownhostsfile" {print $2}'`
-	sshconf=`dirname $knownhosts`
+	    awk 'tolower($1)=="globalknownhostsfile" {print $2}'`
+	test -n "$knownhosts" || fatal "missing global known hosts file"
+	sshconf=$(dirname "$knownhosts") || fatal "cannot locate ssh_config"
 	hostname >~/.shosts
 	if ! grep "^EnableSSHKeysign yes" $sshconf/ssh_config >/dev/null; then
 		echo "EnableSSHKeysign yes" | \
@@ -59,16 +60,17 @@ PreferredAuthentications hostbased
 EOD
 
 algos=""
-for key in `${SUDO} ${SSHD} -T | awk '$1=="hostkey"{print $2}'`; do
-	case "`$SSHKEYGEN -l -f ${key}.pub`" in
-	256*ECDSA*)	algos="$algos ecdsa-sha2-nistp256" ;;
-	384*ECDSA*)	algos="$algos ecdsa-sha2-nistp384" ;;
-	521*ECDSA*)	algos="$algos ecdsa-sha2-nistp521" ;;
-	*RSA*)		algos="$algos ssh-rsa rsa-sha2-256 rsa-sha2-512" ;;
-	*ED25519*)	algos="$algos ssh-ed25519" ;;
-	*) verbose "unknown host key type $key" ;;
+config=$($SUDO $SSHD -T) || fatal "cannot read sshd configuration"
+for key in $(printf '%s\n' "$config" | awk 'tolower($1)=="hostkey"{print $2}'); do
+	# Default paths are listed even when the key has not been generated.
+	test -f "$key.pub" || continue
+	read -r keytype rest < "$key.pub" || fatal "cannot read $key.pub"
+	case "$keytype" in
+	ssh-rsa)	algos="$algos ssh-rsa rsa-sha2-256 rsa-sha2-512" ;;
+	*)		algos="$algos $keytype" ;;
 	esac
 done
+test -n "$algos" || fatal "no host keys to test"
 
 for algo in $algos; do
 	trace "hostbased algo $algo"

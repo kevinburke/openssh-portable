@@ -52,8 +52,10 @@ Upstream also publishes manuals for the individual tools.
 
 ## Stable Releases
 
-The new defaults are part of `rust-crypto-v0.2.0`.
-[Fork release notes](RUST_CRYPTO_RELEASE_NOTES.md).
+[`rust-crypto-v0.2.1`](https://github.com/kevinburke/openssh-portable/tree/rust-crypto-v0.2.1)
+includes the OpenSSH 10.7 fixes and keeps the defaults introduced in v0.2.0.
+See the [fork release notes](RUST_CRYPTO_RELEASE_NOTES.md) and
+[build guide](RUST_CRYPTO_BUILD.md#recommended-clean-build).
 
 Upstream publishes its stable Portable OpenSSH tarballs and release notes.
 [Upstream downloads](https://www.openssh.com/portable.html#downloads) ·
@@ -75,7 +77,9 @@ In addition, certain platforms and build-time options may require additional dep
 
 ### Building a release
 
-Release tarballs and release branches in git include a pre-built copy of the ``configure`` script and may be built using:
+For this fork's source tags and GitHub archives, follow the
+[Git build instructions](#building-from-git) to generate `configure`.
+Upstream release tarballs include a pre-built `configure` script.
 
 ```
 tar zxvf openssh-X.YpZ.tar.gz

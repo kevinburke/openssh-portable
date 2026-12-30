@@ -81,7 +81,11 @@ sed -e "/HostKeyAlias.*localhost-with-alias/d" \
     $OBJ/ssh_proxy.orig > $OBJ/ssh_proxy
 
 # The published DNS records correspond to these historical fixture keys.
-echo 'HostKeyAlgorithms +ssh-ed25519,ecdsa-sha2-nistp*' >> "$OBJ/sshd_proxy"
+hostkeyalgs=ssh-ed25519
+case "$SSH_KEYTYPES" in
+*ecdsa-sha2-nistp*) hostkeyalgs="$hostkeyalgs,ecdsa-sha2-nistp*" ;;
+esac
+echo "HostKeyAlgorithms +$hostkeyalgs" >> "$OBJ/sshd_proxy"
 echo 'RequiredRSASize 1024' >> "$OBJ/sshd_proxy"
 opts="-F $OBJ/ssh_proxy -oVerifyHostKeyDNS=yes -oRequiredRSASize=1024"
 

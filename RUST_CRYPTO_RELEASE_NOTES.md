@@ -1,6 +1,6 @@
-# Unreleased
+# rust-crypto-v0.2.1
 
-This branch includes [OpenSSH 10.7](https://www.openssh.org/txt/release-10.7)
+This release includes [OpenSSH 10.7](https://www.openssh.org/txt/release-10.7)
 and the upstream fixes through `fe2fff06a`. Both portable release tags point
 to the same source and the binaries report `OpenSSH_10.7p2`. The fork retains
 the v0.2.0 key exchange and authentication defaults.
@@ -13,6 +13,19 @@ the v0.2.0 key exchange and authentication defaults.
   Both Ed25519 parsers now free the previous key when replacing it.
 - `ssh-keygen -r` can now generate SSHFP records for supported ML-DSA
   composite keys. See [README.dns](README.dns) for older clients.
+
+## Validation
+
+All 216 Rust tests passed. Linux unit tests passed with Rust, OpenSSL
+and bundled C. Isolated Linux containers exercised password and
+keyboard-interactive authentication, host-based authentication,
+authorized key and principal commands, agent access controls, SFTP
+chroot and DNSSEC-validated SSHFP records on all three builds.
+The OpenSSL build also passed four PKCS#11 tests using SoftHSM.
+
+This is a source release. Run `autoreconf` before `./configure`.
+See the [build guide](RUST_CRYPTO_BUILD.md#configure-and-build) for
+the Rust backend options.
 
 # rust-crypto-v0.2.0
 

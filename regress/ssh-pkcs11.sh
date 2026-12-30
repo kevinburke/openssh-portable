@@ -10,6 +10,10 @@ grep -iv IdentityFile $OBJ/ssh_proxy |
 #echo "IdentitiesOnly=yes" >> $OBJ/ssh_proxy.orig
 echo "PKCS11Provider=${TEST_SSH_PKCS11}" >> $OBJ/ssh_proxy.orig
 
+# The token fixture also exercises standalone Ed25519.
+echo 'PubkeyAcceptedAlgorithms +ssh-ed25519' >> "$OBJ/ssh_proxy.orig"
+echo 'PubkeyAcceptedAlgorithms +ssh-ed25519' >> "$OBJ/sshd_proxy"
+
 check_all() {
 	tag="$1"
 	expect_success=$2

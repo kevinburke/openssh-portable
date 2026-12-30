@@ -850,7 +850,7 @@ Check that the binary was built in Rust mode:
 Current expected output includes:
 
 ```text
-OpenSSH_10.7p2 rust-crypto-v0.2.0, Rust crypto backend
+OpenSSH_10.7p2 rust-crypto-v0.2.1, Rust crypto backend
 ```
 
 You can also inspect linkage:
@@ -900,7 +900,7 @@ individual algorithms when exercising compatibility implementations.
 
 The important lines to look for are:
 
-- `OpenSSH_10.7p2 rust-crypto-v0.2.0, Rust crypto backend`
+- `OpenSSH_10.7p2 rust-crypto-v0.2.1, Rust crypto backend`
 - `kex: algorithm: ...`
 - `server->client cipher: ...`
 - `client->server cipher: ...`

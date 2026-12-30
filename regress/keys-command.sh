@@ -12,8 +12,10 @@ rm -f $OBJ/keys-command-args
 touch $OBJ/keys-command-args
 chmod a+rw $OBJ/keys-command-args
 
-expected_key_text=`awk '{ print $2 }' < $OBJ/ssh-ed25519.pub`
-expected_key_fp=`$SSHKEYGEN -lf $OBJ/ssh-ed25519.pub | awk '{ print $2 }'`
+keytype=ssh-mldsa44-ed25519
+expected_key_text=$(awk '{print $2}' < "$OBJ/$keytype.pub") || fatal "read key"
+expected_key_fp=$($SSHKEYGEN -lf "$OBJ/$keytype.pub" | awk '{print $2}')
+test -n "$expected_key_fp" || fatal "missing key fingerprint"
 
 # Establish a AuthorizedKeysCommand in /var/run where it will have
 # acceptable directory permissions.
@@ -21,15 +23,17 @@ KEY_COMMAND="/var/run/keycommand_${LOGNAME}.$$"
 trap "${SUDO} rm -f ${KEY_COMMAND}" 0
 cat << _EOF | $SUDO sh -c "rm -f '$KEY_COMMAND' ; cat > '$KEY_COMMAND'"
 #!/bin/sh
-echo args: "\$@" >> $OBJ/keys-command-args
-echo "$PATH" | grep -q mekmitasdigoat && exit 7
+echo "\$#" >> $OBJ/keys-command-args
+echo "\$PATH" | grep -q mekmitasdigoat && exit 7
 test "x\$1" != "x${LOGNAME}" && exit 1
-if test $# -eq 6 ; then
+if test \$# -eq 6 ; then
 	test "x\$2" != "xblah" && exit 2
 	test "x\$3" != "x${expected_key_text}" && exit 3
-	test "x\$4" != "xssh-rsa" && exit 4
+	test "x\$4" != "x$keytype" && exit 4
 	test "x\$5" != "x${expected_key_fp}" && exit 5
 	test "x\$6" != "xblah" && exit 6
+elif test \$# -ne 1 ; then
+	exit 1
 fi
 exec cat "$OBJ/authorized_keys_${LOGNAME}"
 _EOF
@@ -48,6 +52,7 @@ if [ -x $KEY_COMMAND ]; then
 	(
 		grep -vi AuthorizedKeysFile $OBJ/sshd_proxy.bak
 		echo AuthorizedKeysFile none
+		echo PubkeyAcceptedAlgorithms "$keytype"
 		echo AuthorizedKeysCommand $KEY_COMMAND %u blah %k %t %f blah
 		echo AuthorizedKeysCommandUser ${LOGNAME}
 	) > $OBJ/sshd_proxy
@@ -58,6 +63,9 @@ if [ -x $KEY_COMMAND ]; then
 	if [ $? -ne 0 ]; then
 		fail "connect failed"
 	fi
+
+	grep -qx 6 "$OBJ/keys-command-args" || fail "expected six arguments"
+	> "$OBJ/keys-command-args"
 
 	verbose "AuthorizedKeysCommand without arguments"
 	# Check legacy behavior of no-args resulting in username being passed.
@@ -74,6 +82,7 @@ if [ -x $KEY_COMMAND ]; then
 	if [ $? -ne 0 ]; then
 		fail "connect failed"
 	fi
+	grep -qx 1 "$OBJ/keys-command-args" || fail "expected legacy username"
 else
 	skip "$KEY_COMMAND not executable (/var/run mounted noexec?)"
 fi
