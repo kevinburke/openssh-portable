@@ -178,8 +178,9 @@ check_key_present ${primary} || fail "current key missing"
 # excludes: the client must neither learn nor keep them.
 if [ "$primary" != "$secondary" ]; then
 	verbose "check hostkeys excluded by server HostKeyAlgorithms"
-	( cat $OBJ/sshd_proxy.orig ; echo "HostKeyAlgorithms ${primary}" ) \
-	    > $OBJ/sshd_proxy
+	# Replace the test's broad allowlist. The first value wins.
+	sed "s/^HostKeyAlgorithms .*/HostKeyAlgorithms ${primary}/" \
+	    $OBJ/sshd_proxy.orig > $OBJ/sshd_proxy || fatal "restrict hostkeys"
 	sed 's/^/localhost-with-alias /' $OBJ/hkr.${secondary}.pub \
 	    >> $OBJ/known_hosts
 	expect_nkeys 2 "prepare excluded hostkey"

@@ -259,12 +259,14 @@ kexgex_hash_rust(
     const u_char *client_dh_pub, size_t client_dh_pub_len,
     const u_char *server_dh_pub, size_t server_dh_pub_len,
     const u_char *shared_secret, size_t secretlen,
-    u_char *hash, size_t *hashlen)
+    u_char *hash, size_t *hashlen, struct sshbuf **hash_inputp)
 {
 	struct sshbuf *b;
 	int r;
 
-	if (*hashlen < ssh_digest_bytes(SSH_DIGEST_SHA1))
+	if (hash_inputp != NULL)
+		*hash_inputp = NULL;
+	if (*hashlen < ssh_digest_bytes(hash_alg))
 		return SSH_ERR_INVALID_ARGUMENT;
 	if ((b = sshbuf_new()) == NULL)
 		return SSH_ERR_ALLOC_FAIL;
@@ -293,6 +295,10 @@ kexgex_hash_rust(
 	if (ssh_digest_buffer(hash_alg, b, hash, *hashlen) != 0) {
 		sshbuf_free(b);
 		return SSH_ERR_LIBCRYPTO_ERROR;
+	}
+	if (hash_inputp != NULL) {
+		*hash_inputp = b;
+		b = NULL;
 	}
 	sshbuf_free(b);
 	*hashlen = ssh_digest_bytes(hash_alg);
@@ -440,7 +446,7 @@ input_kex_dh_gex_reply(int type, uint32_t seq, struct ssh *ssh)
 	    sshbuf_ptr(kex->client_pub), sshbuf_len(kex->client_pub),
 	    dh_server_pub, dh_server_pub_len,
 	    sshbuf_ptr(shared_secret), sshbuf_len(shared_secret),
-	    hash, &hashlen)) != 0)
+	    hash, &hashlen, NULL)) != 0)
 		goto out;
 
 	if ((r = sshkey_verify(server_host_key, signature, slen, hash,
@@ -556,6 +562,7 @@ input_kex_dh_gex_init(int type, uint32_t seq, struct ssh *ssh)
 	struct kex *kex = ssh->kex;
 	struct sshbuf *shared_secret = NULL;
 	struct sshbuf *server_host_key_blob = NULL;
+	struct sshbuf *hash_input = NULL;
 	struct sshkey *server_host_public = NULL, *server_host_private = NULL;
 	const u_char *dh_client_pub = NULL;
 	u_char *dh_p = NULL, *dh_g = NULL, *pub_key = NULL;
@@ -601,10 +608,11 @@ input_kex_dh_gex_init(int type, uint32_t seq, struct ssh *ssh)
 	    dh_client_pub, dh_client_pub_len,
 	    pub_key, pub_key_len,
 	    sshbuf_ptr(shared_secret), sshbuf_len(shared_secret),
-	    hash, &hashlen)) != 0)
+	    hash, &hashlen, &hash_input)) != 0)
 		goto out;
 	if ((r = kex->sign(ssh, server_host_private, server_host_public,
-	    &signature, &slen, hash, hashlen, kex->hostkey_alg)) < 0)
+	    &signature, &slen, hash, hashlen, kex->hostkey_alg,
+	    hash_input)) < 0)
 		goto out;
 	if ((r = sshpkt_start(ssh, SSH2_MSG_KEX_DH_GEX_REPLY)) != 0 ||
 	    (r = sshpkt_put_stringb(ssh, server_host_key_blob)) != 0 ||
@@ -629,6 +637,7 @@ input_kex_dh_gex_init(int type, uint32_t seq, struct ssh *ssh)
 	freezero(dh_p, dh_p_len);
 	freezero(dh_g, dh_g_len);
 	freezero(pub_key, pub_key_len);
+	sshbuf_free(hash_input);
 	return r;
 }
 

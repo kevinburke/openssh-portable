@@ -27,8 +27,9 @@ continues to depend on classical cryptography until you replace it.
    `HostKey` explicitly, add the new `ssh_host_mldsa44_ed25519_key` path.
    Distribute its verified public key through your configuration system or
    verify its fingerprint over an independent trusted channel. If clients
-   currently use DNS SSHFP, provision the composite key or its host CA in
-   `known_hosts` before switching. [SSHFP support in this fork](README.dns).
+   use DNS SSHFP, publish the composite record and verify that clients
+   support it. For older clients, provision the composite key or its host
+   CA in `known_hosts` before switching. [SSHFP support](README.dns).
 2. Generate user and service keys with `ssh-keygen -t mldsa44-ed25519` and
    install the public keys in the relevant accounts. For certificates, create
    separate composite host and user CAs on your signing systems, distribute
@@ -849,7 +850,7 @@ Check that the binary was built in Rust mode:
 Current expected output includes:
 
 ```text
-OpenSSH_10.6p2 rust-crypto-v0.2.0, Rust crypto backend
+OpenSSH_10.7p2 rust-crypto-v0.2.0, Rust crypto backend
 ```
 
 You can also inspect linkage:
@@ -899,7 +900,7 @@ individual algorithms when exercising compatibility implementations.
 
 The important lines to look for are:
 
-- `OpenSSH_10.6p2 rust-crypto-v0.2.0, Rust crypto backend`
+- `OpenSSH_10.7p2 rust-crypto-v0.2.0, Rust crypto backend`
 - `kex: algorithm: ...`
 - `server->client cipher: ...`
 - `client->server cipher: ...`

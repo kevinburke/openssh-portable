@@ -13,7 +13,7 @@ This is a port of OpenBSD's [OpenSSH](https://openssh.com) to most Unix-like ope
 
 ## Cryptographic defaults in this fork
 
-This branch is based on OpenSSH 10.6p2. Its client and server require an
+This branch is based on OpenSSH 10.7p2. Its client and server require an
 ML-KEM-768 hybrid for key exchange by default. The OpenSSL, Rust and
 bundled C builds all prefer
 `mlkem768x25519-sha256`. The OpenSSL and Rust builds also offer

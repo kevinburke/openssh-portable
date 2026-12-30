@@ -11,7 +11,7 @@ rm -rf "$FAKEHOME"
 mkdir -m 0700 -p "$FAKEHOME"
 
 case "${PATH}${HOME}" in
-*\ *|*\t*) skip "\$PATH or \$HOME has whitespace, not supported in this test";;
+*[[:space:]]*) skip "\$PATH or \$HOME has whitespace, not supported in this test";;
 esac
 
 # tmux stuff

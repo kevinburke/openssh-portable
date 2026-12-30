@@ -4,9 +4,11 @@
 tid="agent subprocess"
 
 trace "ensure agent exits when run as subprocess"
-${SSHAGENT} sh -c "echo \$SSH_AGENT_PID >$OBJ/pidfile; sleep 1"
+${SSHAGENT} sh -c "echo \$SSH_AGENT_PID >$OBJ/pidfile && sleep 1" ||
+	fatal "could not start agent subprocess"
 
-pid=`cat $OBJ/pidfile`
+read -r pid < "$OBJ/pidfile" || fatal "missing agent PID"
+test -n "$pid" || fatal "empty agent PID"
 
 # Currently ssh-agent polls every 10s so we need to wait at least that long.
 n=12

@@ -6,14 +6,13 @@ in https://tools.ietf.org/html/rfc4255. The document contains very brief
 instructions on how to use this feature. Configuring DNS is out of the
 scope of this document.
 
-This fork supports SSHFP records for RSA, ECDSA and Ed25519. For an
-ML-DSA composite host key, distribute its verified public key in
-known_hosts or distribute a trusted host CA there and install the signed
-host certificate on the server. If you currently rely on VerifyHostKeyDNS,
-establish that trust before switching to the composite key.
+OpenSSH 10.7 supports SSHFP records for ML-DSA-44/Ed25519 (algorithm 7)
+and ML-DSA-87/P-384 (algorithm 8) in addition to RSA, ECDSA and Ed25519.
+The latter composite key requires an OpenSSL build. For older clients
+that cannot verify composite SSHFP records, distribute the verified
+public key or a trusted host CA in known_hosts before switching.
 
-When given a composite public key, ssh-keygen -r reports an unsupported
-algorithm and exits with a nonzero status. Check that the expected
+Check the exit status of ssh-keygen -r and verify that the expected
 records are present before publishing a zone update.
 
 

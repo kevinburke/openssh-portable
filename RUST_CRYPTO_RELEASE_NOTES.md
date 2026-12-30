@@ -1,3 +1,19 @@
+# Unreleased
+
+This branch includes [OpenSSH 10.7](https://www.openssh.org/txt/release-10.7)
+and the upstream fixes through `fe2fff06a`. Both portable release tags point
+to the same source and the binaries report `OpenSSH_10.7p2`. The fork retains
+the v0.2.0 key exchange and authentication defaults.
+
+- Rust DH group exchange now sends the exchange hash input to the monitor
+  for verification before signing. All builds validate the full text of
+  each command-line ProxyJump hop, including URI parameters.
+- Rust matches hashed hostnames case-insensitively and enforces the
+  65,536-byte limit on individual certificate principals during parsing.
+  Both Ed25519 parsers now free the previous key when replacing it.
+- `ssh-keygen -r` can now generate SSHFP records for supported ML-DSA
+  composite keys. See [README.dns](README.dns) for older clients.
+
 # rust-crypto-v0.2.0
 
 The fork now tracks upstream OpenSSH 10.6p2. These changes apply to both

@@ -62,6 +62,8 @@ while IFS= read -r path; do
 		add_test cfgparse
 		add_test forwarding
 		add_test connect-uri
+		add_test proxyjump
+		add_test keygen-knownhosts
 		;;
 	sshkey.c|authfile.c|authfd.c|hostfile.c|ssh-add.c|ssh-agent.c|ssh-ecdsa*.c|ssh-rsa*.c|ssh-ed25519*.c|rust/crypto/src/ecdsa.rs|rust/crypto/src/rsa.rs|rust/crypto/src/openssh_key.rs|rust/crypto/src/private_pem.rs|rust/crypto/src/cert.rs|rust/crypto/src/sshkey_meta.rs)
 		add_test agent

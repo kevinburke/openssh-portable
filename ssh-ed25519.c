@@ -105,11 +105,11 @@ static int
 ssh_ed25519_deserialize_public(const char *ktype, struct sshbuf *b,
     struct sshkey *key)
 {
+	u_char *pk = NULL;
+	int r;
 #ifdef WITH_RUST_CRYPTO
 	u_char public_key[ED25519_PK_SZ];
-	u_char *pk = NULL;
 	size_t consumed = 0;
-	int r;
 
 	if (ossh_rust_ed25519_parse_public_blob(sshbuf_ptr(b), sshbuf_len(b),
 	    public_key, sizeof(public_key), &consumed) != 0)
@@ -121,12 +121,8 @@ ssh_ed25519_deserialize_public(const char *ktype, struct sshbuf *b,
 		freezero(pk, ED25519_PK_SZ);
 		return r;
 	}
-	key->ed25519_pk = pk;
-	return 0;
 #else
-	u_char *pk = NULL;
 	size_t len = 0;
-	int r;
 
 	if ((r = sshbuf_get_string(b, &pk, &len)) != 0)
 		return r;
@@ -134,10 +130,10 @@ ssh_ed25519_deserialize_public(const char *ktype, struct sshbuf *b,
 		freezero(pk, len);
 		return SSH_ERR_INVALID_FORMAT;
 	}
+#endif
 	freezero(key->ed25519_pk, ED25519_PK_SZ);
 	key->ed25519_pk = pk;
 	return 0;
-#endif
 }
 
 static int

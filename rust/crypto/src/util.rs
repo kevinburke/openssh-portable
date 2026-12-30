@@ -2535,7 +2535,8 @@ pub(crate) fn match_hashed_host(
     let Some((salt, expected)) = parse_hashed_host_entry(names) else {
         return -1;
     };
-    if hmac_sha1(&salt, host) == expected {
+    // known_hosts stores hashes of lowercase hostnames.
+    if hmac_sha1(&salt, &host.to_ascii_lowercase()) == expected {
         1
     } else {
         0
@@ -5875,6 +5876,16 @@ mod tests {
         assert_eq!(&out[..out_len], entry);
         assert_eq!(
             match_hashed_host(host.as_ptr(), host.len(), entry.as_ptr(), entry.len()),
+            1
+        );
+        let mixed_case = b"Sisyphus.Example.COM";
+        assert_eq!(
+            match_hashed_host(
+                mixed_case.as_ptr(),
+                mixed_case.len(),
+                entry.as_ptr(),
+                entry.len()
+            ),
             1
         );
         assert_eq!(

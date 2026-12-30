@@ -265,7 +265,10 @@ load_public_text_line(const char *name)
 void
 sshkey_tests(void)
 {
-	struct sshkey *k1 = NULL, *k2 = NULL, *k3 = NULL, *k4 = NULL;
+	struct sshkey *k1 = NULL, *k2 = NULL, *k3 = NULL;
+#ifdef WITH_OPENSSL
+	struct sshkey *k4 = NULL;
+#endif
 	struct sshkey *kr = NULL, *kd = NULL, *ke = NULL, *kf = NULL;
 	struct sshkey *kcert = NULL;
 	struct sshbuf *b = NULL;
@@ -821,7 +824,8 @@ sshkey_tests(void)
 		char *line = load_public_text_line("ecdsa_1.pub");
 		char *cp = line;
 
-		memcpy(line, "ecdsa-sha2-nistp384", strlen("ecdsa-sha2-nistp384"));
+		ASSERT_PTR_EQ(strstr(line, "ecdsa-sha2-nistp384 "), line);
+		memcpy(line, "ecdsa-sha2-nistp256", strlen("ecdsa-sha2-nistp256"));
 		k1 = sshkey_new(KEY_UNSPEC);
 		ASSERT_PTR_NE(k1, NULL);
 		ASSERT_INT_EQ(sshkey_read(k1, &cp), SSH_ERR_EC_CURVE_MISMATCH);

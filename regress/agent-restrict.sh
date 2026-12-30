@@ -140,7 +140,8 @@ expect_succeed_key() {
 }
 # ssh to a host, expecting it to fail.
 expect_fail() {
-	_host="$1"
+	_host="host_$1"
+	test -f "$OBJ/sshd_proxy_$_host" || fatal "no test server for $_host"
 	_case="$2"
 	shift; shift; _extra="$@"
 	trace "connect $_host expect failure"
@@ -323,7 +324,7 @@ cp $OBJ/known_hosts $OBJ/known_hosts.revoked
 $SSHADD -h host_a -H $OBJ/known_hosts.revoked -q $OBJ/user_a 2>/dev/null || \
 	fatal "add key"
 hide_privatekeys
-expect_fail host_a "restricted agent w/ revoked host key"
+expect_fail a "restricted agent w/ revoked host key"
 restore_privatekeys
 # With the CA revoked too, no keys remain for host_a or host_d.
 (printf "@revoked * " ; cat $OBJ/host_ca.pub) >> $OBJ/known_hosts.revoked

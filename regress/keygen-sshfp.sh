@@ -11,13 +11,23 @@ for args in "-O unsupported" "-O hashalg=sha512"; do
 	fi
 	[ ! -s "$OBJ/sshfp.out" ] || fail "unexpected SSHFP output for $args"
 done
-for key in ssh-mldsa44-ed25519 ssh-mldsa87-p384; do
-	[ -f "$OBJ/$key.pub" ] || continue
-	if ${SSHKEYGEN} -r test -f "$OBJ/$key.pub" \
-	    > "$OBJ/sshfp.out" 2>/dev/null; then
-		fail "unexpected SSHFP success for $key"
-	fi
-	[ ! -s "$OBJ/sshfp.out" ] || fail "unexpected SSHFP output for $key"
+# Check the algorithm number and SHA-256 of each composite key blob.
+for key in $SSH_KEYTYPES; do
+	case "$key" in
+	ssh-mldsa44-ed25519)
+		file=mldsa44_ed25519_1.pub
+		exp="7 2 3f0742391965e1f735559baa03444dde4d0c2d2d7a1bbbdcd0a7df441cc8887c"
+		;;
+	ssh-mldsa87-p384)
+		file=mldsa87_p384_1.pub
+		exp="8 2 3116775b6c66cab40238bed9138498503b2ed4e994a91cf7fa774e63a6484de4"
+		;;
+	*) continue ;;
+	esac
+	fp=$(${SSHKEYGEN} -Ohashalg=sha256 -r test \
+	    -f "${SRC}/unittests/sshkey/testdata/$file") ||
+	    fail "SSHFP generation failed for $key"
+	[ "$fp" = "test IN SSHFP $exp" ] || fail "incorrect SSHFP for $key"
 done
 
 fp=`${SSHKEYGEN} -r test -f ${SRC}/ed25519_openssh.pub | \

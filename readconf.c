@@ -1836,14 +1836,11 @@ parse_pubkey_algos:
 
 		r = parse_forward(&fwd, fwdarg, dynamicfwd, remotefwd);
 		free(fwdarg);
-		fwdarg = NULL;
 		if (r == 0) {
 			error("%.200s line %d: Bad forwarding specification.",
 			    filename, linenum);
 			goto out;
 		}
-		free(fwdarg);
-		fwdarg = NULL;
 
 		if (*activep) {
 			if (remotefwd) {
@@ -2680,7 +2677,6 @@ parse_pubkey_algos:
 	/* success */
 	ret = 0;
  out:
-	free(fwdarg);
 	free_canon_cnames(cnames, ncnames);
 	opt_array_free2(strs, NULL, nstrs);
 	argv_free(oav, oac);
@@ -3594,6 +3590,33 @@ ssh_valid_ruser(const char *s)
 	return valid_ruser(s, 0);
 }
 
+static int
+valid_jump(const char *spec, const char *user, const char *host)
+{
+	if (!ssh_valid_hostname(host)) {
+		error_f("invalid hostname \"%s\"", host);
+		return 0;
+	}
+	if (user != NULL && !ssh_valid_ruser(user)) {
+		error_f("invalid username \"%s\"", user);
+		return 0;
+	}
+	/*
+	 * All but the last hop are retained verbatim in
+	 * jump_extra, so check the unparsed string too: it
+	 * may contain characters absent from the parsed
+	 * user and host, e.g. URI connection params.
+	 * Allow brackets for IPv6 literals (user and
+	 * host already reject them inside usernames
+	 * and hostnames).
+	 */
+	if (!valid_ruser(spec, 1)) {
+		error_f("invalid jump specification \"%s\"", spec);
+		return 0;
+	}
+	return 1;
+}
+
 int
 parse_jump(const char *s, Options *o, int strict, int active)
 {
@@ -3639,14 +3662,8 @@ parse_jump(const char *s, Options *o, int strict, int active)
 			if (r == -1 || (r == 1 && parse_user_host_port(cp,
 			    &tmp_user, &tmp_host, &tmp_port) != 0))
 				goto out; /* error already logged */
-			if (!ssh_valid_hostname(tmp_host)) {
-				error_f("invalid hostname \"%s\"", tmp_host);
+			if (!valid_jump(cp, tmp_user, tmp_host))
 				goto out;
-			}
-			if (tmp_user != NULL && !ssh_valid_ruser(tmp_user)) {
-				error_f("invalid username \"%s\"", tmp_user);
-				goto out;
-			}
 			free(tmp_user);
 			free(tmp_host);
 			tmp_user = tmp_host = NULL;
@@ -3689,30 +3706,8 @@ parse_jump(const char *s, Options *o, int strict, int active)
 		if (r == -1 || (r == 1 && parse_user_host_port(cp,
 		    &tmp_user, &tmp_host, &tmp_port) != 0))
 			goto out; /* error already logged */
-		if (strict) {
-			if (!ssh_valid_hostname(tmp_host)) {
-				error_f("invalid hostname \"%s\"", tmp_host);
-				goto out;
-			}
-			if (tmp_user != NULL && !ssh_valid_ruser(tmp_user)) {
-				error_f("invalid username \"%s\"", tmp_user);
-				goto out;
-			}
-			/*
-			 * All but the last hop are retained verbatim in
-			 * jump_extra, so check the unparsed string too: it
-			 * may contain characters absent from the parsed
-			 * user and host, e.g. URI connection params.
-			 * Allow brackets for IPv6 literals (tmp_user and
-			 * tmp_host already reject them inside usernames
-			 * and hostnames).
-			 */
-			if (!valid_ruser(cp, 1)) {
-				error_f("invalid jump specification \"%s\"",
-				    cp);
-				goto out;
-			}
-		}
+		if (strict && !valid_jump(cp, tmp_user, tmp_host))
+			goto out;
 		if (first) {
 			user = tmp_user;
 			host = tmp_host;

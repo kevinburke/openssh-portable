@@ -554,6 +554,18 @@ mod tests {
         out
     }
 
+    #[test]
+    fn rsa_rejects_oversized_public_exponent_on_import() {
+        // OpenSSH limits the exponent to 64 bits above 3072 modulus bits.
+        // RustCrypto already enforces a tighter bound for all modulus sizes.
+        let mut blob = Vec::new();
+        put_mpint(&mut blob, &[1, 0, 0, 0, 0, 0, 0, 0, 1]);
+        put_mpint(&mut blob, &[0xff; 512]);
+        let mut consumed = 0;
+        assert!(rsa_parse_public_blob(blob.as_ptr(), blob.len(), &mut consumed).is_null());
+        assert_eq!(consumed, 0);
+    }
+
     fn rsa_roundtrip_for_hash(hash_alg: c_int) {
         let digest = match hash_alg {
             SSH_DIGEST_SHA1 => vec![0x11; 20],

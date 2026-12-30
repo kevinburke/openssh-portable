@@ -3,6 +3,7 @@ use crate::util::SshWireReader;
 const SSH2_CERT_TYPE_USER: u32 = 1;
 const SSH2_CERT_TYPE_HOST: u32 = 2;
 const SSHKEY_CERT_MAX_PRINCIPALS: usize = 256;
+const SSHKEY_CERT_MAX_PRINCIPAL_LENGTH: usize = 65_536;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct ParsedCertBody {
@@ -41,7 +42,11 @@ fn validate_principals(mut section: SshWireReader<'_>) -> Option<()> {
         if count >= SSHKEY_CERT_MAX_PRINCIPALS {
             return None;
         }
-        section.get_cstring()?;
+        let (offset, _) = section.get_cstring_with_offset()?;
+        // Count the optional trailing NUL, as sshbuf_get_cstring does.
+        if section.consumed() - offset > SSHKEY_CERT_MAX_PRINCIPAL_LENGTH {
+            return None;
+        }
         count += 1;
     }
     Some(())
@@ -185,6 +190,17 @@ mod tests {
         assert_eq!(parsed.signature_len, b"signature".len());
         assert_eq!(parsed.total_consumed, body.len());
         assert!(parsed.signed_consumed < parsed.total_consumed);
+    }
+
+    #[test]
+    fn cert_body_limits_each_principal_by_wire_length() {
+        let mut principal = vec![b'a'; 65_536];
+        assert!(parse_cert_body(&cert_body(&[&principal, b"bob"], &[])).is_some());
+        principal.push(b'b');
+        assert!(parse_cert_body(&cert_body(&[b"bob", &principal], &[])).is_none());
+        // A permitted trailing NUL still counts towards the wire length.
+        principal[65_536] = 0;
+        assert!(parse_cert_body(&cert_body(&[&principal], &[])).is_none());
     }
 
     #[test]
